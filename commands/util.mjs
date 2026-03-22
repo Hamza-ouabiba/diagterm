@@ -85,4 +85,8 @@ utl.outputWarning = function (text) {
     console.log(chalk.yellowBright(text));
 }
 
+utl.outputInfo = function (text) {
+    console.log(chalk.whiteBright(text));
+}
+
 export default utl;

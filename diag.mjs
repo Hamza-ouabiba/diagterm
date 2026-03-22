@@ -11,12 +11,12 @@ diag.name("diagterm")
 
 diag.command("info")
        .description("view system specs all in once")
-       .action(() => info.retrieveSpecs());
+       .action(async () => await info.retrieveSpecs());
 
 diag.command("cpu")
        .summary("view cpu information")
        .option("-t, --temperature", "show cpu temperature")
-       .action(() => info.retrieveCpu());
+       .action(async () => await info.retrieveCpu());
 
 diag.command("gpu")
        .summary("view gpu information")
@@ -28,15 +28,15 @@ diag.command("disk")
 
 diag.command("memory")
        .summary("view memory information")
-       .action(() => info.retriveRAMs());
+       .action(async () => await info.retriveRAMs());
 
 diag.command("os")
        .summary("view os information")
-       .action(() => info.retrieveOSInfo());  
+       .action(async () => await info.retrieveOSInfo());
 
 diag.command("network")
        .summary("view network information")
-       .action(() => info.retrieveNetwork());
+       .action(async () => await info.retrieveNetwork());
 
 diag.command("diagnose")
        .summary("diagnose system performance")
