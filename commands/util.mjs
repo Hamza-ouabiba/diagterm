@@ -3,7 +3,7 @@ import chalk from "chalk";
 
 const utl = {};
 
-utl.formatBytes = function formatBytes(bytes, decimals = 2) {
+utl.formatBytes = function (bytes, decimals = 2) {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
@@ -14,19 +14,20 @@ utl.formatBytes = function formatBytes(bytes, decimals = 2) {
 
 // example 2 ram => 2 rams
 // example 2 disk => 2 disks
-utl.formatWording = function formatWording(word, length)  {
-    if (length === 1) {
-        if (word.endsWith("s")) {
-            return word.slice(0, -1);
-        }
-    }
-    if (!word.endsWith("s")) {
-        return word + "s";
-    }
-    return word;
-}
+utl.formatWording = function (word, length) {
+    if (length === 1) return word;
 
-utl.displayInfo = function displayInfo(data, indent = 0) {
+    if (word.endsWith("y")) {
+        return word.slice(0, -1) + "ies";
+    }
+    if (word.endsWith("s") || word.endsWith("x") || word.endsWith("ch") || word.endsWith("sh")) {
+        return word + "es";
+    }
+
+    return word + "s";
+};
+
+utl.displayInfo = function (data, indent = 0) {
     const space = " ".repeat(indent);
 
     if (data === null) {
@@ -48,7 +49,7 @@ utl.displayInfo = function displayInfo(data, indent = 0) {
             value.forEach((item, index) => {
                 if (typeof item === "object") {
                     console.log(`${space}  [${index}]`);
-                    displayInfo(item, indent + 4);
+                    utl.displayInfo(item, indent + 4);
                 } else {
                     console.log(`${space}  [${index}] => ${item}`);
                 }
@@ -56,7 +57,7 @@ utl.displayInfo = function displayInfo(data, indent = 0) {
 
         } else if (typeof value === "object" && value !== null) {
             console.log(`${space}${key}:`);
-            displayInfo(value, indent + 2);
+            utl.displayInfo(value, indent + 2);
 
         } else {
             if (key.toLowerCase().includes("size") && typeof value === "number") {
@@ -74,10 +75,17 @@ utl.drawProgressBar = function (percentage, component) {
     const width = 30;
     const units = Math.floor((percentage * width) / 100);
     const bar = "=".repeat(units) + " ".repeat(width - units);
-    console.log(`\r[${bar}] ${percentage}% ${component}`);
+    const display = `\r[${bar}] ${percentage}% ${component}`;
+    if (percentage <= 30) { 
+        this.outputSuccess(display);
+    } else if (percentage <= 70) { 
+        this.outputWarning(display);
+    } else { 
+        this.outputError(display);
+    }
 }
 
-utl.outputRed = function (text) {
+utl.outputError = function (text) {
     console.log(chalk.red(text));
 }
 
@@ -89,4 +97,7 @@ utl.outputInfo = function (text) {
     console.log(chalk.whiteBright(text));
 }
 
+utl.outputSuccess = function (text) { 
+    console.log(chalk.greenBright(text));
+}
 export default utl;

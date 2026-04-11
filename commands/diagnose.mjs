@@ -46,7 +46,7 @@ diagnose.getDiagnostics = async function () {
         }
 
         disks.forEach(disk => {
-            utl.drawProgressBar(disk.percentUsed.toFixed(1), disk.fs);
+            utl.drawProgressBar(disk.percentUsed.toFixed(1), `on disk letter '${disk.fs}'`);
         });
 
         const health = {
