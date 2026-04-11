@@ -40,7 +40,7 @@ info.retriveRAMs = async function () {
 
 info.retrieveSpecs = async function () { 
     const cpu = await si.cpu();
-    const rams = await si.memLayout();
+    const ram = await si.memLayout();
     const disk = await si.diskLayout();
     const infos = {};
     infos.cpu = {
@@ -48,23 +48,23 @@ info.retrieveSpecs = async function () {
         cores: cpu.cores,
         cache: cpu.cache
     };
-    infos.rams = [];
-    rams.forEach((stick) => {
+    infos.ram = [];
+    ram.forEach((stick) => {
         const obj = {
             type: stick.type,
             manufacturer: stick.manufacturer,
             clockSpeed: stick.clockSpeed
         } 
-        infos.rams.push(obj);
+        infos.ram.push(obj);
     });
-    infos.disks = [];
+    infos.disk = [];
     disk.forEach((disk) => {
         const obj = {
             name: disk.name,
             type: disk.type,
             size: disk.size
         }
-        infos.disks.push(obj);
+        infos.disk.push(obj);
     });
 
     utl.displayInfo(infos);
