@@ -2,191 +2,224 @@ import si from "systeminformation";
 import utl from "./util.mjs";
 import { global } from "./global.mjs";
 
-const info = {}; // public scope 
+const info = {};
+const infoHelpers = {};
+let cache = {};
+
+infoHelpers.mapDisk = function (disk) {
+    return {
+        name: disk.name,
+        type: disk.type,
+        size: disk.size
+    };
+};
+
+infoHelpers.mapRam = function (stick) {
+    return {
+        type: stick.type,
+        manufacturer: stick.manufacturer,
+        clockSpeed: stick.clockSpeed
+    };
+};
+infoHelpers.retrieveCpuTemp = async function () {
+    const temp = await si.cpuTemperature();
+    return {
+        main: temp.main, 
+        cores: temp.cores,
+        max: temp.max
+    };
+};
 
 info.retrieveDisks = async function () {
-    const disk = await si.diskLayout();
-    const infos = {};
-    infos.disks = [];
-    disk.forEach((disk) => {
-        const obj = {
-            name: disk.name,
-            type: disk.type,
-            size: disk.size
-        }
-        infos.disks.push(obj);
-    });
+    try {
+        if (cache.disks) return cache.disks;
 
-    utl.displayInfo(infos);
-    return infos;
+        const disks = await si.diskLayout();
+        const infos = { disks: disks.map(infoHelpers.mapDisk) };
+
+        cache.disks = infos;
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve disks: " + err.message);
+    }
 };
 
-info.retriveRAMs = async function () {  
-    const rams = await si.memLayout();
-    const infos = {};
-    infos.rams = [];
-    rams.forEach((stick) => {
-        const obj = {   
-            type: stick.type,
-            manufacturer: stick.manufacturer,
-            clockSpeed: stick.clockSpeed
-        } 
-        infos.rams.push(obj);
-    });
+info.retrieveRAMs = async function () {
+    try {
+        if (cache.rams) return cache.rams;
 
-    utl.displayInfo(infos);
-    return infos;
+        const rams = await si.memLayout();
+        const infos = { rams: rams.map(infoHelpers.mapRam) };
+
+        cache.rams = infos;
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve RAM info: " + err.message);
+    }
 };
 
-info.retrieveSpecs = async function () { 
-    const cpu = await si.cpu();
-    const ram = await si.memLayout();
-    const disk = await si.diskLayout();
-    const infos = {};
-    infos.cpu = {
-        model: cpu.manufacturer + "-" + cpu.brand,
-        cores: cpu.cores,
-        cache: cpu.cache
-    };
-    infos.ram = [];
-    ram.forEach((stick) => {
-        const obj = {
-            type: stick.type,
-            manufacturer: stick.manufacturer,
-            clockSpeed: stick.clockSpeed
-        } 
-        infos.ram.push(obj);
-    });
-    infos.disk = [];
-    disk.forEach((disk) => {
-        const obj = {
-            name: disk.name,
-            type: disk.type,
-            size: disk.size
-        }
-        infos.disk.push(obj);
-    });
+info.retrieveSpecs = async function () {
+    try {
+        const [cpu, ram, disk] = await Promise.all([
+            si.cpu(),
+            si.memLayout(),
+            si.diskLayout()
+        ]);
 
-    utl.displayInfo(infos);
-    return infos;
+        const infos = {
+            cpu: {
+                model: cpu.manufacturer + "-" + cpu.brand,
+                cores: cpu.cores,
+                cache: cpu.cache
+            },
+            rams: ram.map(infoHelpers.mapRam),
+            disks: disk.map(infoHelpers.mapDisk)
+        };
+
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve specs: " + err.message);
+    }
 };
 
-info.retrieveBattery = async function () {  
-    const battery = await si.battery();
-    const infos = {};
-    infos.battery = {
-        hasBattery: battery.hasBattery,
-        cycleCount: battery.cycleCount,
-        isCharging: battery.isCharging,
-        designedCapacity: battery.designedCapacity,
-        maxCapacity: battery.maxCapacity,
-        currentCapacity: battery.currentCapacity,
-        voltage: battery.voltage,
-        percent: battery.percent,
-        timeRemaining: battery.timeRemaining
-    };
+info.retrieveBattery = async function () {
+    try {
+        const battery = await si.battery();
 
-    utl.displayInfo(infos);
-    return infos;
+        const infos = {
+            battery: {
+                hasBattery: battery.hasBattery,
+                cycleCount: battery.cycleCount,
+                isCharging: battery.isCharging,
+                designedCapacity: battery.designedCapacity,
+                maxCapacity: battery.maxCapacity,
+                currentCapacity: battery.currentCapacity,
+                voltage: battery.voltage,
+                percent: battery.percent,
+                timeRemaining: battery.timeRemaining
+            }
+        };
+
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve battery info: " + err.message);
+    }
 };
 
-info.retrieveGraphics = async function () {  
-    const graphics = await si.graphics();
-    const infos = {};
-    infos.graphics = {
-        controllers: graphics.controllers,
-        displays: graphics.displays
-    };
+info.retrieveGraphics = async function () {
+    try {
+        const graphics = await si.graphics();
 
-    utl.displayInfo(infos);
-    return infos;
+        const infos = {
+            graphics: {
+                controllers: graphics.controllers,
+                displays: graphics.displays
+            }
+        };
+
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve graphics info: " + err.message);
+    }
 };
 
 info.retrieveOSInfo = async function () {
-    const osInfo = await si.osInfo();
-    const infos = {};
-    infos.os = {
-        platform: osInfo.platform,
-        distro: osInfo.distro,
-        release: osInfo.release,
-        codename: osInfo.codename,
-        kernel: osInfo.kernel,
-        arch: osInfo.arch,
-        hostname: osInfo.hostname,
-        build: osInfo.build,
-        servicePack: osInfo.servicepack
-    };
+    try {
+        const osInfo = await si.osInfo();
 
-    utl.displayInfo(infos);
-    return infos;
+        const infos = {
+            os: {
+                platform: osInfo.platform,
+                distro: osInfo.distro,
+                release: osInfo.release,
+                codename: osInfo.codename,
+                kernel: osInfo.kernel,
+                arch: osInfo.arch,
+                hostname: osInfo.hostname,
+                build: osInfo.build,
+                servicePack: osInfo.servicepack
+            }
+        };
+
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve OS info: " + err.message);
+    }
 };
 
 info.retrieveNetwork = async function () {
-    const network = await si.networkInterfaces();
-    const infos = {};
-    infos.network = [];
-    network.forEach((net) => {
-        const obj = {
-            iface: net.iface,
-            ip4: net.ip4,
-            ip6: net.ip6,
-            mac: net.mac,
-            internal: net.internal, 
-            virtual: net.virtual,
-            operstate: net.operstate
-        } 
-        infos.network.push(obj);
-    });
+    try {
+        const network = await si.networkInterfaces();
 
-    utl.displayInfo(infos);
-    return infos;
+        const infos = {
+            network: network.map((net) => ({
+                iface: net.iface,
+                ip4: net.ip4,
+                ip6: net.ip6,
+                mac: net.mac,
+                internal: net.internal,
+                virtual: net.virtual,
+                operstate: net.operstate
+            }))
+        };
+
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve network info: " + err.message);
+    }
 };
 
-info.retrieveCpu = async function () {  
+info.retrieveCpu = async function () {
+    try {
+        if (cache.cpu) return cache.cpu;
 
-    const retrieveCpuTemp = async function () {   
-        const temp = await si.cpuTemperature();
-        const infos = {};
-        infos.temperature = {
-            main: temp.main,
-            cores: temp.cores,
-            max: temp.max
+        const cpu = await si.cpu();
+
+        const infos = {
+            cpu: {
+                model: cpu.manufacturer + "-" + cpu.brand,
+                cores: cpu.cores,
+                cache: cpu.cache
+            }
         };
-        return infos;
-    };
 
-    const cpu = await si.cpu();
-    const infos = {};
-    infos.cpu = {
-        model: cpu.manufacturer + "-" + cpu.brand,
-        cores: cpu.cores,
-        cache: cpu.cache
-    };
-    if (global.options?.temperature) {
-        const tempInfo = await retrieveCpuTemp();
-        const hasTemp = tempInfo.temperature.main !== null;
-        if (hasTemp) {
-            infos.cpu.temperature = tempInfo.temperature;
-        } else {
-            const platform = (await si.osInfo()).platform;
-            console.log(platform)
-            switch (platform.toLocaleLowerCase()) {
-                case "windows":
-                    infos.cpu.temperature = "unavailable (run as administrator)";
-                    break;
-                case "darwin":
-                    infos.cpu.temperature = "unavailable (your chip may not be supported)";
-                    break;
-                case "linux":
-                    infos.cpu.temperature = "unavailable (try: sudo apt install lm-sensors && sudo sensors-detect)";
-                    break;
-                default:
-                    infos.cpu.temperature = "unavailable";
+        if (global.options?.temperature) {
+            const tempInfo = await infoHelpers.retrieveCpuTemp();
+
+            if (tempInfo.main !== null) {
+                infos.cpu.temperature = tempInfo;
+            } else {
+                const platform = (await si.osInfo()).platform.toLowerCase();
+
+                switch (platform) {
+                    case "windows":
+                        infos.cpu.temperature = "unavailable (run as administrator)";
+                        break;
+                    case "darwin":
+                        infos.cpu.temperature = "unavailable (unsupported chip)";
+                        break;
+                    case "linux":
+                        infos.cpu.temperature = "unavailable (install lm-sensors)";
+                        break;
+                    default:
+                        infos.cpu.temperature = "unavailable";
+                }
             }
         }
+
+        cache.cpu = infos;
+        utl.displayInfo(infos);
+        return infos;
+    } catch (err) {
+        utl.outputError("Failed to retrieve CPU info: " + err.message);
     }
-    utl.displayInfo(infos);
-    return infos;
 };
 
 export default info;

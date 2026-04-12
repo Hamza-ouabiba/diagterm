@@ -11,6 +11,7 @@ diag.name("diagterm")
 
 diag.command("info")
        .description("view system specs all in once")
+       .option("-l, --live", "view system specs live")
        .action(async () => await info.retrieveSpecs());
 
 diag.command("cpu")
