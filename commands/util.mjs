@@ -1,4 +1,3 @@
-import os from "node:os";
 import chalk from "chalk";
 
 const utl = {};
@@ -74,7 +73,7 @@ utl.displayInfo = function (data, indent = 0) {
 utl.drawProgressBar = function (percentage, component) {
     const width = 30;
     const units = Math.floor((percentage * width) / 100);
-    const bar = "=".repeat(units) + " ".repeat(width - units);
+    const bar = "█".repeat(units) + " ".repeat(width - units);
     const display = `\r[${bar}] ${percentage}% ${component}`;
     if (percentage <= 30) { 
         this.outputSuccess(display);
