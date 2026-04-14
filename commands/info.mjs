@@ -76,134 +76,125 @@ info.showLive = function () {
     });
 
     async function update() {
-        try {
-            const [cpuLoad, mem, netStats] = await Promise.all([
-                si.currentLoad(),
-                si.mem(),
-                si.networkStats()
-            ]);
+        const [cpuLoad, mem, netStats] = await Promise.all([
+            si.currentLoad(),
+            si.mem(),
+            si.networkStats()
+        ]);
 
-            const cpuPercent = cpuLoad.currentLoad;
-            const cores = cpuLoad.cpus.map(c => c.load.toFixed(1)).join(" | ");
+        const cpuPercent = cpuLoad.currentLoad;
+        const cores = cpuLoad.cpus.map(c => c.load.toFixed(1)).join(" | ");
 
-            cpuBox.setContent(
-                `{green-fg}Usage:{/green-fg} ${cpuPercent.toFixed(1)}%\n` +
-                `[${scr.renderBar(cpuPercent)}]\n\n` +
-                `{cyan-fg}Cores:{/cyan-fg}\n${cores}`
-            );
+        cpuBox.setContent(
+            `{green-fg}Usage:{/green-fg} ${cpuPercent.toFixed(1)}%\n` +
+            `[${scr.renderBar(cpuPercent)}]\n\n` +
+            `{cyan-fg}Cores:{/cyan-fg}\n${cores}`
+        );
 
-            const ramPercent = (mem.used / mem.total) * 100;
+        const ramPercent = (mem.used / mem.total) * 100;
 
-            ramBox.setContent(
-                `{green-fg}Usage:{/green-fg} ${ramPercent.toFixed(1)}%\n` +
-                `[${scr.renderBar(ramPercent)}]\n\n` +
-                `Used: ${(mem.used / 1e9).toFixed(2)} GB\n` +
-                `Total: ${(mem.total / 1e9).toFixed(2)} GB`
-            );
+        ramBox.setContent(
+            `{green-fg}Usage:{/green-fg} ${ramPercent.toFixed(1)}%\n` +
+            `[${scr.renderBar(ramPercent)}]\n\n` +
+            `Used: ${(mem.used / 1e9).toFixed(2)} GB\n` +
+            `Total: ${(mem.total / 1e9).toFixed(2)} GB`
+        );
 
-            const net = netStats[0] || {};
-            netBox.setContent(
-                `{green-fg}Download:{/green-fg} ${(net.rx_sec / 1024).toFixed(1)} KB/s\n` +
-                `{green-fg}Upload:{/green-fg} ${(net.tx_sec / 1024).toFixed(1)} KB/s`
-            );
+        const net = netStats[0] || {};
+        netBox.setContent(
+            `{green-fg}Download:{/green-fg} ${(net.rx_sec / 1024).toFixed(1)} KB/s\n` +
+            `{green-fg}Upload:{/green-fg} ${(net.tx_sec / 1024).toFixed(1)} KB/s`
+        );
 
-            screen.render();
-        } catch (err) {
-            cpuBox.setContent("Error fetching CPU data");
-            ramBox.setContent("Error fetching RAM data");
-            netBox.setContent("Error fetching Network data");
-            screen.render();
-        }
+        screen.render();
     }
 
     interval = setInterval(update, 1000);
 };
 
+info.retrieveGraphics = async function () {
+    const graphics = await si.graphics();
+
+    const infos = {
+        graphics: {
+            controllers: graphics.controllers,
+            displays: graphics.displays
+        }
+    };
+
+    utl.displayInfo(infos);
+    return infos;
+};
+
 info.retrieveDisks = async function () {
-    try {
-        if (cache.disks) return cache.disks;
+    if (cache.disks) return cache.disks;
 
-        const disks = await si.diskLayout();
-        const infos = { disks: disks.map(infoHelpers.mapDisk) };
+    const disks = await si.diskLayout();
+    const infos = { disks: disks.map(infoHelpers.mapDisk) };
 
-        cache.disks = infos;
-        utl.displayInfo(infos);
-        return infos;
-    } catch (err) {
-        utl.outputError("Failed to retrieve disks: " + err.message);
-    }
+    cache.disks = infos;
+    utl.displayInfo(infos);
+    return infos;
 };
 
 info.retrieveRAMs = async function () {
-    try {
-        if (cache.rams) return cache.rams;
+    if (cache.rams) return cache.rams;
 
-        const rams = await si.memLayout();
-        const infos = { rams: rams.map(infoHelpers.mapRam) };
+    const rams = await si.memLayout();
+    const infos = { rams: rams.map(infoHelpers.mapRam) };
 
-        cache.rams = infos;
-        utl.displayInfo(infos);
-        return infos;
-    } catch (err) {
-        utl.outputError("Failed to retrieve RAM info: " + err.message);
-    }
+    cache.rams = infos;
+    utl.displayInfo(infos);
+    return infos;
 };
 
 info.retrieveCpu = async function () {
-    try {
-        if (cache.cpu) return cache.cpu;
+    if (cache.cpu) return cache.cpu;
 
-        const cpu = await si.cpu();
+    const cpu = await si.cpu();
 
-        const infos = {
-            cpu: {
-                model: `${cpu.manufacturer} - ${cpu.brand}`,
-                cores: cpu.cores,
-                cache: cpu.cache
-            }
-        };
-
-        if (global.options?.temperature) {
-            const temp = await infoHelpers.retrieveCpuTemp();
-
-            infos.cpu.temperature =
-                temp.main !== null ? temp : "unavailable";
+    const infos = {
+        cpu: {
+            model: `${cpu.manufacturer} - ${cpu.brand}`,
+            cores: cpu.cores,
+            cache: cpu.cache
         }
+    };
 
-        cache.cpu = infos;
-        utl.displayInfo(infos);
-        return infos;
-    } catch (err) {
-        utl.outputError("Failed to retrieve CPU info: " + err.message);
+    if (global.options?.temperature) {
+        const temp = await infoHelpers.retrieveCpuTemp();
+
+        infos.cpu.temperature =
+            temp.main !== null ? temp : "unavailable";
     }
+
+    cache.cpu = infos;
+    utl.displayInfo(infos);
+    return infos;
 };
 
 info.retrieveSpecs = async function () {
-    try {
-        const [cpu, ram, disk] = await Promise.all([
-            si.cpu(),
-            si.memLayout(),
-            si.diskLayout()
-        ]);
+    const [cpu, ram, disk] = await Promise.all([
+        si.cpu(),
+        si.memLayout(),
+        si.diskLayout()
+    ]);
 
-        const infos = {
-            cpu: {
-                model: `${cpu.manufacturer} - ${cpu.brand}`,
-                cores: cpu.cores
-            },
-            ram: ram.map(infoHelpers.mapRam),
-            disk: disk.map(infoHelpers.mapDisk)
-        };
+    const infos = {
+        cpu: {
+            model: `${cpu.manufacturer} - ${cpu.brand}`,
+            cores: cpu.cores
+        },
+        ram: ram.map(infoHelpers.mapRam),
+        disk: disk.map(infoHelpers.mapDisk)
+    };
 
-        if (global.options.live) {
-            this.showLive();
-        } else { 
-            utl.displayInfo(infos); 
-        }
-        return infos;
-    } catch (err) {
-        utl.outputError("Failed to retrieve specs: " + err.message);
+    if (global.options.live) {
+        this.showLive();
+    } else { 
+        utl.displayInfo(infos); 
     }
+    return infos;
 };
 
 export default info;

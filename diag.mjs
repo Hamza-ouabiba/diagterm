@@ -5,6 +5,28 @@ import diagnose from "./commands/diagnose.mjs";
 import { global } from "./commands/global.mjs";
 const diag = new Command();
 
+const safeAction = function (fn) {
+    return async function (...args) {
+        try {
+            await fn.apply(this, args);
+        } catch (err) {
+            console.error("Error:", err.stack || err.message);
+        }
+    };
+};
+
+const originalCommand = diag.command.bind(diag);
+
+diag.command = function (...args) {
+    const cmd = originalCommand(...args);
+
+    const originalAction = cmd.action.bind(cmd);
+
+    cmd.action = (fn) => originalAction(safeAction(fn));
+
+    return cmd;
+};
+
 diag.name("diagterm")
        .alias("diag")
        .hook("preAction", (_, actionCommand) => { global.options = actionCommand.opts(); })
@@ -21,7 +43,7 @@ diag.command("cpu")
 
 diag.command("gpu")
        .summary("view gpu information")
-       .action(() => info.retrieveGraphics());
+       .action(async () => await info.retrieveGraphics());
 
 diag.command("disk")
        .summary("view disk information")
@@ -29,7 +51,7 @@ diag.command("disk")
 
 diag.command("memory")
        .summary("view memory information")
-       .action(async () => await info.retriveRAMs());
+       .action(async () => await info.retrieveRAMs());
 
 diag.command("os")
        .summary("view os information")
