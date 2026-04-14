@@ -191,8 +191,8 @@ info.retrieveSpecs = async function () {
                 model: `${cpu.manufacturer} - ${cpu.brand}`,
                 cores: cpu.cores
             },
-            rams: ram.map(infoHelpers.mapRam),
-            disks: disk.map(infoHelpers.mapDisk)
+            ram: ram.map(infoHelpers.mapRam),
+            disk: disk.map(infoHelpers.mapDisk)
         };
 
         if (global.options.live) {
