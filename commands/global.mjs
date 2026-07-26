@@ -1,3 +1,0 @@
-const global = {};
-
-export { global };

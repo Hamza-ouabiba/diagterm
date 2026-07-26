@@ -1,12 +1,21 @@
 {
   "name": "diagterm",
-  "version": "1.0.0",
-  "description": "command line tool for pc",
-  "main": "diag.js",
+  "version": "1.1.0",
+  "description": "A terminal utility for inspecting hardware and diagnosing system resource usage",
+  "type": "module",
+  "main": "src/cli.mjs",
   "author": "hamza-ouabiba",
   "license": "ISC",
   "bin": {
     "diagterm": "diag.mjs"
+  },
+  "scripts": {
+    "start": "node diag.mjs",
+    "check": "node --check diag.mjs && node --test",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "blessed": "^0.1.81",

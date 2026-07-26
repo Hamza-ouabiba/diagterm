@@ -1,301 +1,87 @@
 # DiagTerm
 
-**DiagTerm** is a lightweight command-line utility that lets you inspect your system hardware specifications and diagnose performance issues directly from the terminal.
+DiagTerm is a lightweight command-line utility for inspecting system hardware and
+diagnosing resource-usage problems from the terminal.
 
-It provides quick access to CPU, GPU, memory, disk, network, and operating system information, along with system diagnostics to help identify potential problems.
+## Features
 
-DiagTerm is designed to be fast, simple, and developer-friendly.
+- CPU, GPU, memory, disk, network, and operating-system information
+- CPU temperature reporting when supported
+- Battery charge, health-related capacity, and charging status
+- Top processes ranked by CPU or memory usage
+- Available thermal-sensor readings
+- Memory, CPU, temperature, and disk-usage diagnostics
+- Live terminal dashboard
+- Human-readable colored output and script-friendly JSON
 
----
+## Requirements
 
-# Features
+- Node.js 20 or newer
 
-### System Information
-
-* View full system specifications
-* CPU information
-* GPU information
-* Memory (RAM) information
-* Disk information
-* Network information
-* Operating system information
-
-### Diagnostics
-
-* Basic system diagnostics
-* Performance issue detection
-* Resource usage analysis
-
-### CLI Experience
-
-* Simple command structure
-* Fast terminal output
-* Lightweight and minimal dependencies
-
----
-
-# Installation
-
-## Clone the repository
+## Installation
 
 ```bash
-git clone https://github.com/yourusername/diagterm.git
+git clone https://github.com/hamza-ouabiba/diagterm.git
 cd diagterm
-```
-
-## Install dependencies
-
-```bash
 npm install
-```
-
-## Run locally
-
-```bash
 npm link
 ```
 
----
+## Usage
 
-# Usage
-
-DiagTerm provides multiple commands to inspect your system.
-
-## View all system specifications
-
-```bash
+```text
 diagterm info
-```
-
-Example output:
-
-```
-cpu:
-  model => Intel-Core™ i7-10750H
-  cores => 12
-  cache:
-    l1d => 192
-    l1i => 192
-    l2 => 1572864
-    l3 => 12582912
-2 rams:
-  [0]
-    type => DDR4
-    manufacturer => Kingston
-    clockSpeed => 2933 MHz
-  [1]
-    type => DDR4
-    manufacturer => Kingston
-    clockSpeed => 2933 MHz
-2 disks:
-  [0]
-    name => SAMSUNG MZVLB256HBHQ-000L2
-    type => SSD
-    size => 238.47 GB
-  [1]
-    name => WDC WD10SPZX-08Z10
-    type => HD
-    size => 931.51 GB
-```
-
----
-
-# Commands
-
-## System Overview
-
-### Show full system specs
-
-```bash
-diagterm info
-```
-
-Displays a summary of your system hardware and operating system.
-
----
-
-## CPU Information
-
-```bash
+diagterm info --live
 diagterm cpu
-```
-
-Displays information about the system processor.
-
-### Show CPU temperature
-
-```bash
 diagterm cpu --temperature
-```
-
----
-
-## GPU Information
-
-```bash
 diagterm gpu
-```
-
-Displays information about the system graphics processor.
-
----
-
-## Memory Information
-
-```bash
 diagterm memory
-```
-
-Shows installed RAM and memory usage.
-
----
-
-## Disk Information
-
-```bash
 diagterm disk
-```
-
-Displays disk information including storage devices and capacity.
-
----
-
-## Operating System Information
-
-```bash
 diagterm os
-```
-
-Shows details about the installed operating system.
-
----
-
-## Network Information
-
-```bash
 diagterm network
-```
-
-Displays information about network interfaces and connectivity.
-
----
-
-## System Diagnostics
-
-```bash
+diagterm battery
+diagterm sensors
+diagterm processes
+diagterm processes --sort memory --limit 5
 diagterm diagnose
 ```
 
-Runs system diagnostics to analyze performance and detect potential issues.
+Press `q` or `Ctrl+C` to leave the live dashboard.
 
-Example:
+Add `--json` before a command to receive structured output:
 
-```
-Running diagnostics...
-
-✔ CPU usage normal
-⚠ Memory usage high
-✔ Disk health good
-✔ Network stable
-
-System Health Score: 8.1 / 10
+```bash
+diagterm --json info
+diagterm --json processes --sort memory --limit 5
+diagterm --json diagnose
 ```
 
----
+The process limit must be between 1 and 100. Sensor availability varies by
+operating system and hardware. On Windows, an Administrator terminal can
+sometimes expose readings that are unavailable to a normal terminal, but many
+systems do not publish CPU temperatures through Windows at all.
 
-# Project Structure
+## Development
 
+```bash
+npm test
+npm run check
 ```
+
+## Project structure
+
+```text
 diagterm/
-│
-├── commands/
-│   ├── info.mjs
-│   ├── diagnose.mjs
-│   ├── util.mjs
-│   └── global.mjs
-│
-├── diag.mjs
-├── package.json
-└── README.md
+├── src/
+│   ├── commands/       # Commander command registration
+│   ├── presenters/     # Console and live-dashboard output
+│   ├── services/       # System collection and diagnostic rules
+│   ├── utils/          # Pure formatting utilities
+│   └── cli.mjs         # CLI construction and error boundary
+├── test/               # Unit tests for pure application logic
+├── diag.mjs            # Executable entry point
+└── package.json
 ```
 
----
-
-# Roadmap
-
-Planned features for future releases:
-
-### Monitoring
-
-* Real-time system usage
-* Live resource monitoring
-* ASCII usage graphs
-* Top processes viewer
-
-### Hardware
-
-* Battery information
-* Full temperature monitoring
-* Disk health (SMART) checks
-
-### Diagnostics
-
-* Advanced performance analysis
-* Bottleneck detection
-* Automatic optimization suggestions
-* System health scoring
-
-### Performance Tools
-
-* CPU benchmarks
-* Disk read/write benchmarks
-* Memory performance tests
-
-### Output Improvements
-
-* Colored CLI output
-* Progress indicators
-* Formatted tables
-* System dashboard
-
-### Advanced Tools
-
-* `diagterm doctor` automatic issue detection
-* `diagterm dashboard` system overview
-* gaming performance diagnostics
-
----
-
-# Example Workflow
-
-Check your system:
-
-```bash
-diagterm info
-```
-
-Inspect CPU:
-
-```bash
-diagterm cpu
-```
-
-Run diagnostics:
-
-```bash
-diagterm diagnose
-```
-
----
-
-# Contributing
-
-Contributions are welcome.
-
-If you'd like to contribute:
-
-1. Fork the repository
-2. Create a feature branch
-3. Submit a pull request
-
----
+The system collector, diagnostic rules, and output presenters are kept separate
+so diagnostic behavior can be tested without reading real hardware.
