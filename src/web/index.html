@@ -37,6 +37,32 @@
         </div>
     </div>
     <section id="hardware"><h2>Hardware</h2><div id="specs"></div><div id="cores"></div></section>
-    <section id="storage"><h2>Storage</h2><div id="disks"></div></section>
+    <section id="storage"><div class="row"><h2>Storage</h2>
+        <button id="showApps" aria-haspopup="dialog">View largest apps</button></div><div id="disks"></div></section>
 </main>
+<dialog id="apps" aria-labelledby="appsTitle">
+    <div class="row"><h2 id="appsTitle">Apps by disk usage</h2>
+        <form method="dialog"><button aria-label="Close dialog">Close</button></form>
+    </div>
+    <p id="appInfo">Installed apps and packages, largest first.</p>
+    <div class="row">
+        <input type="search" id="appSearch" placeholder="Search apps and packages" aria-label="Search apps and packages">
+        <select id="appStatus" aria-label="Dependency status">
+            <option value="">All statuses</option>
+            <option value="unused">Possibly unused</option>
+            <option value="in-use">In use</option>
+            <option value="protected">Protected</option>
+            <option value="application">Application</option>
+            <option value="unknown">Unknown</option>
+        </select>
+        <select id="appSize" aria-label="Minimum size">
+            <option value="100">100 MB and up</option><option value="1024">1 GB and up</option>
+            <option value="0">All sizes</option>
+        </select>
+    </div>
+    <div class="row"><p id="appCount" role="status"></p><button id="refreshApps">Refresh list</button></div>
+    <div id="appList" class="appList"><table><thead><tr><th>Package</th><th>Source</th><th>Dependencies</th><th>Package size</th></tr></thead>
+        <tbody id="appRows"></tbody></table></div>
+    <p>Expand “Used by” to see package references. “Possibly unused” means no dependents were detected. Check your own usage before removing anything.</p>
+</dialog>
 </body></html>

@@ -188,3 +188,72 @@ ui.pause.onclick = () => {
     ui.pause.textContent = paused ? "Resume" : "Pause";
     local.connection();
 };
+
+let inventory;
+local.dependencyCell = function (item) {
+    const label = ui.appStatus.querySelector('option[value="' + item.status + '"]').textContent;
+    const badge = local.element("strong", label);
+    badge.className = "badge " + item.status;
+    const cell = local.element("td", badge);
+    if (item.usedBy.length) {
+        const details = local.element("details", local.element("summary", "Used by " + item.usedBy.length));
+        details.ontoggle = () => {
+            if (details.open && !details.querySelector("p")) details.append(local.element("p", item.usedBy.join(", ")));
+        };
+        cell.append(details);
+    }
+    return cell;
+};
+
+local.renderApps = function () {
+    if (!inventory) return;
+    const notes = {
+        win32: "Windows · Estimated installed sizes. Apps without reported sizes are omitted.",
+        darwin: "macOS · Application bundles and Homebrew formulae. Previews require a matching Homebrew package.",
+        linux: "Linux · " + inventory.sources.join(", ") + ". Sizes exclude personal files."
+            + (inventory.sources.includes("Snap") ? " Snap sizes include retained revisions. Shared files may remain on disk after uninstall." : "")
+    };
+    ui.appInfo.textContent = inventory.sources.length ? notes[inventory.platform] : "No supported package managers detected on this computer.";
+    const query = ui.appSearch.value.trim().toLowerCase();
+    const minimum = Number(ui.appSize.value) * 1024 ** 2;
+    const matches = inventory.entries.filter(item =>
+        item.size >= minimum && (!ui.appStatus.value || item.status === ui.appStatus.value)
+        && (item.name.toLowerCase().includes(query) || item.usedBy.some(name => name.toLowerCase().includes(query))));
+    const missing = inventory.unavailable;
+    ui.appCount.textContent = (matches.length ? matches.length + " results" : "No matching packages")
+        + (missing.length ? " · Unavailable: " + missing.join(", ") : "");
+    ui.appRows.replaceChildren(...matches.map(item => local.element("tr",
+        local.element("td", item.name), local.element("td", item.source), local.dependencyCell(item),
+        local.element("td", local.bytes(item.size), item.sharedBytes ? local.element("span", local.bytes(item.sharedBytes) + " shared") : ""))));
+    ui.appList.scrollTop = 0;
+};
+
+ui.appSearch.oninput = ui.appSize.onchange = local.renderApps;
+ui.appStatus.onchange = () => {
+    if (ui.appStatus.value === "unused") ui.appSize.value = "0";
+    local.renderApps();
+};
+ui.showApps.onclick = async () => {
+    ui.apps.showModal();
+    ui.appSearch.focus();
+    await local.loadApps(false);
+};
+ui.refreshApps.onclick = () => local.loadApps(true);
+
+local.loadApps = async function (refresh) {
+    ui.refreshApps.disabled = true;
+    ui.appInfo.textContent = "";
+    ui.appCount.textContent = "Reading installed sizes…";
+    ui.appRows.replaceChildren();
+    inventory = null;
+    try {
+        const response = await fetch(refresh ? "/api/apps?refresh=1" : "/api/apps");
+        if (!response.ok) throw new Error();
+        inventory = await response.json();
+        local.renderApps();
+    } catch {
+        ui.appCount.textContent = "Could not load packages. Select Refresh list to retry.";
+    } finally {
+        ui.refreshApps.disabled = false;
+    }
+};

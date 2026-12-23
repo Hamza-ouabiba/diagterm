@@ -1,3 +1,4 @@
+import apps from "../services/apps.mjs";
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { once } from "node:events";
@@ -13,6 +14,9 @@ local.assets = new Map([
 ]);
 
 server.start = async function (port, source = monitor.create()) {
+    let inventory;
+    let expires = 0;
+    let lastScan = 0;
     const clients = new Set();
     const history = [];
     const files = new Map();
@@ -33,6 +37,18 @@ server.start = async function (port, source = monitor.create()) {
         const path = req.url.split("?")[0];
         const file = files.get(path);
         if (file) return res.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" }).end(file.body);
+        if (path === "/api/apps") {
+            const refresh = req.url === "/api/apps?refresh=1";
+            if (!inventory || Date.now() >= expires || (refresh && Date.now() - lastScan >= 3000)) {
+                lastScan = Date.now();
+                inventory = apps.collect();
+                expires = Date.now() + 60000;
+            }
+            return inventory.then(result => {
+                res.writeHead(200, { "Content-Type": "application/json" });
+                res.end(JSON.stringify(result));
+            }).catch(() => res.writeHead(500).end());
+        }
         if (path === "/api/live") {
             res.writeHead(200, { "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" });
             clients.add(res);
