@@ -135,7 +135,10 @@ systemInfo.getSensors = async function () {
 }
 
 systemInfo.getTopProcesses = async function ({ limit = 10, sort = "cpu" } = {}) {
-    const result = await si.processes();
+    return local.rankProcesses(await si.processes(), sort, limit);
+};
+
+local.rankProcesses = function (result, sort, limit) {
     const property = sort === "memory" ? "mem" : "cpu";
     const processes = result.list
         .filter((process) => Number.isFinite(process[property]))
@@ -160,25 +163,50 @@ systemInfo.getOverview = async function () {
     };
 }
 
-systemInfo.collectDiagnosticSnapshot = async function () {
+systemInfo.getDiagnosticProcesses = async function (metrics) {
+    const result = await si.processes();
+    return Object.fromEntries(metrics.map(metric => [
+        metric, local.rankProcesses(result, metric, 3).processes.filter(process =>
+            process[metric === "cpu" ? "cpuPercent" : "memoryPercent"] > 0)
+    ]));
+};
+
+systemInfo.getCpuUsage = async function () {
+    return (await si.currentLoad()).currentLoad;
+};
+
+local.include = function (only, metric) {
+    return !only || only === metric;
+};
+
+systemInfo.collectDiagnosticSnapshot = async function ({ only, cpuUsage } = {}) {
     const [memory, fileSystems, load, temperature] = await Promise.all([
-        si.mem(),
-        si.fsSize(),
-        si.currentLoad(),
-        si.cpuTemperature()
+        local.include(only, "memory") ? si.mem() : null,
+        local.include(only, "disk") ? si.fsSize() : null,
+        local.include(only, "cpu") ? cpuUsage ?? systemInfo.getCpuUsage() : null,
+        local.include(only, "temperature") ? si.cpuTemperature().catch(() => null) : null
     ]);
-    return {
-        memory: { percentUsed: (memory.used / memory.total) * 100 },
-        disks: fileSystems.map((disk) => ({
+    const snapshot = {};
+    if (memory) {
+        const available = memory.available ?? memory.total - memory.used;
+        snapshot.memory = {
+            percentUsed: (memory.total - available) / memory.total * 100,
+            available, total: memory.total, swapUsed: memory.swapused
+        };
+    }
+    if (fileSystems) {
+        snapshot.disks = fileSystems.map(disk => ({
             fileSystem: disk.fs,
-            percentUsed: disk.size > 0 ? (disk.used / disk.size) * 100 : 0
-        })),
-        cpu: {
-            percentUsed: load.currentLoad,
-            temperature: temperature.main > 0 ? temperature.main : null
-        }
-    };
-}
+            percentUsed: disk.size > 0 ? disk.used / disk.size * 100 : 0
+        }));
+    }
+    if (local.include(only, "cpu") || local.include(only, "temperature")) {
+        snapshot.cpu = {};
+        if (local.include(only, "cpu")) snapshot.cpu.percentUsed = load;
+        if (local.include(only, "temperature")) snapshot.cpu.temperature = temperature?.main > 0 ? temperature.main : null;
+    }
+    return snapshot;
+};
 
 systemInfo.getLiveSnapshot = async function () {
     const [load, memory, networks] = await Promise.all([

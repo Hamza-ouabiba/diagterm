@@ -1,16 +1,16 @@
+import options from "../utils/options.mjs";
 import chalk from "chalk";
 import format from "../utils/format.mjs";
 import logger from "../utils/logger.mjs";
 
 const consolePresenter = {};
-const { log } = logger;
 
 consolePresenter.displayJson = function(data) {
-    log(JSON.stringify(data, null, 2));
+    logger.log(JSON.stringify(data, null, 2));
 }
 
-consolePresenter.displayResult = function(data, options = {}) {
-    if (options.json) {
+consolePresenter.displayResult = function(data, settings = options) {
+    if (settings.json) {
         consolePresenter.displayJson(data);
     } else if (Array.isArray(data?.processes)) {
         consolePresenter.displayProcesses(data);
@@ -21,42 +21,42 @@ consolePresenter.displayResult = function(data, options = {}) {
 
 consolePresenter.displayInfo = function(data) {
     if (data === null || typeof data !== "object") {
-        log(consolePresenter.formatValue("", data));
+        logger.log(consolePresenter.formatValue("", data));
         return;
     }
     const sections = Object.entries(data);
     sections.forEach(([key, value], index) => {
-        if (index > 0) log("");
+        if (index > 0) logger.log("");
         consolePresenter.printSection(key, value);
     });
 }
 
-consolePresenter.printSection = function(key, value, level = 0) {
+consolePresenter.printSection = function (key, value, level = 0) {
     const indent = "  ".repeat(level);
     const count = Array.isArray(value) ? ` (${value.length})` : "";
-    log(`${indent}${chalk.cyanBright.bold(`${consolePresenter.formatLabel(key)}${count}`)}`);
-    log(`${indent}${chalk.dim("─".repeat(Math.max(12, consolePresenter.formatLabel(key).length + count.length)))}`);
+    logger.log(`${indent}${chalk.cyanBright.bold(`${consolePresenter.formatLabel(key)}${count}`)}`);
+    logger.log(`${indent}${chalk.dim("─".repeat(Math.max(12, consolePresenter.formatLabel(key).length + count.length)))}`);
 
     if (Array.isArray(value)) {
         if (value.length === 0) {
-            log(`${indent}${chalk.dim("  None detected")}`);
+            logger.log(`${indent}${chalk.dim("  None detected")}`);
             return;
         }
         if (value.every((item) => item === null || typeof item !== "object")) {
-            log(`${indent}  ${value.map((item) => consolePresenter.formatValue(key, item)).join(", ")}`);
+            logger.log(`${indent}  ${value.map((item) => consolePresenter.formatValue(key, item)).join(", ")}`);
             return;
         }
         value.forEach((item, index) => {
-            log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
+            logger.log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
             consolePresenter.printObject(item, level + 2);
-            if (index < value.length - 1) log("");
+            if (index < value.length - 1) logger.log("");
         });
         return;
     }
     if (value !== null && typeof value === "object") {
         consolePresenter.printObject(value, level + 1);
     } else {
-        log(`${indent}  ${consolePresenter.formatValue(key, value)}`);
+        logger.log(`${indent}  ${consolePresenter.formatValue(key, value)}`);
     }
 }
 
@@ -71,24 +71,24 @@ consolePresenter.printObject = function(object, level) {
         if (Array.isArray(value)) {
             const label = consolePresenter.formatLabel(key);
             if (value.some((item) => item !== null && typeof item === "object")) {
-                log(`${indent}${chalk.whiteBright(`${label} (${value.length})`)}`);
+                logger.log(`${indent}${chalk.whiteBright(`${label} (${value.length})`)}`);
                 value.forEach((item, index) => {
-                    log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
+                    logger.log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
                     consolePresenter.printObject(item, level + 2);
-                    if (index < value.length - 1) log("");
+                    if (index < value.length - 1) logger.log("");
                 });
             } else {
                 const content = value.length
                     ? value.map((item) => consolePresenter.formatValue(key, item)).join(", ")
                     : chalk.dim("None");
-                log(`${indent}${chalk.dim(label.padEnd(labelWidth))}  ${content}`);
+                logger.log(`${indent}${chalk.dim(label.padEnd(labelWidth))}  ${content}`);
             }
         } else if (value !== null && typeof value === "object") {
-            log(`${indent}${chalk.whiteBright(consolePresenter.formatLabel(key))}`);
+            logger.log(`${indent}${chalk.whiteBright(consolePresenter.formatLabel(key))}`);
             consolePresenter.printObject(value, level + 1);
         } else {
             const label = consolePresenter.formatLabel(key).padEnd(labelWidth);
-            log(`${indent}${chalk.dim(label)}  ${consolePresenter.formatValue(key, value)}`);
+            logger.log(`${indent}${chalk.dim(label)}  ${consolePresenter.formatValue(key, value)}`);
         }
     }
 }
@@ -120,10 +120,10 @@ consolePresenter.formatValue = function(key, value) {
 }
 
 consolePresenter.displayProcesses = function(data) {
-    log(chalk.cyanBright.bold(`TOP PROCESSES — BY ${data.sortedBy.toUpperCase()}`));
-    log(chalk.dim("─".repeat(72)));
+    logger.log(chalk.cyanBright.bold(`TOP PROCESSES — BY ${data.sortedBy.toUpperCase()}`));
+    logger.log(chalk.dim("─".repeat(72)));
     if (data.processes.length === 0) {
-        log(chalk.dim("No process information is available."));
+        logger.log(chalk.dim("No process information is available."));
         return;
     }
     const rows = data.processes.map((process) => ({
@@ -139,14 +139,14 @@ consolePresenter.displayProcesses = function(data) {
         cpu: Math.max(5, ...rows.map((row) => row.cpu.length)),
         memory: Math.max(6, ...rows.map((row) => row.memory.length))
     };
-    log(chalk.dim(
+    logger.log(chalk.dim(
         `${"PID".padEnd(widths.pid)}  ${"NAME".padEnd(widths.name)}  ` +
         `${"CPU".padStart(widths.cpu)}  ${"MEMORY".padStart(widths.memory)}  STATE`
     ));
     rows.forEach((row) => {
         const name = row.name.length > widths.name
             ? `${row.name.slice(0, widths.name - 1)}…` : row.name;
-        log(
+        logger.log(
             `${row.pid.padEnd(widths.pid)}  ${name.padEnd(widths.name)}  ` +
             `${row.cpu.padStart(widths.cpu)}  ${row.memory.padStart(widths.memory)}  ${row.state}`
         );
@@ -162,27 +162,45 @@ consolePresenter.progressBar = function(value, label) {
         : percentage <= 70 ? chalk.yellowBright(text) : chalk.red(text);
 }
 
-consolePresenter.displayDiagnostics = function(snapshot, result) {
-    log(chalk.whiteBright("Running diagnostics...\n"));
-    log(consolePresenter.progressBar(snapshot.memory.percentUsed, "RAM"));
-    log(consolePresenter.progressBar(snapshot.cpu.percentUsed, "CPU Usage"));
-    if (snapshot.cpu.temperature === null) {
-        log("CPU temperature not available on this system.");
-    } else {
-        log(`CPU Temp: ${snapshot.cpu.temperature}°C`);
+consolePresenter.displayDiagnostics = function(snapshot, result, { sampling, thresholds, only } = {}) {
+    const { memory, cpu, disks } = snapshot;
+    logger.log(chalk.bold(only ? `Diagnosis • ${only}` : "System diagnosis"));
+    if (memory) {
+        logger.log(consolePresenter.progressBar(memory.percentUsed, "RAM"));
+        logger.log(`Available: ${format.formatBytes(memory.available)} of ${format.formatBytes(memory.total)}  Swap used: ${format.formatBytes(memory.swapUsed)}`);
     }
-    snapshot.disks.forEach((disk) =>
-        log(consolePresenter.progressBar(disk.percentUsed, `Disk ${disk.fileSystem}`)));
-
-    log(chalk.whiteBright("\nSummary:"));
-    if (result.healthy) log(chalk.greenBright("✔ No resource issues detected"));
-    result.issues.forEach((issue) => log(chalk.red(`⚠ ${issue}`)));
-    if (result.suggestions.length) {
-        log(chalk.whiteBright("\nSuggestions:"));
-        result.suggestions.forEach((suggestion) => log(`• ${suggestion}`));
+    if (Number.isFinite(cpu?.percentUsed)) {
+        logger.log(consolePresenter.progressBar(cpu.percentUsed, sampling ? "CPU (last sample)" : "CPU Usage"));
     }
-    log(chalk.whiteBright(`\nSystem Health Score: ${result.score} / 10`));
-    log(chalk.whiteBright(`Status: ${result.status}\n`));
-}
+    if (sampling) {
+        const { minimum, average, maximum, highCount, values, threshold } = sampling;
+        logger.log(`CPU min ${minimum.toFixed(1)}%  avg ${average.toFixed(1)}%  max ${maximum.toFixed(1)}%`);
+        logger.log(`${highCount}/${values.length} samples at or above ${threshold}%`);
+        logger.verbose(`Samples (%): ${values.map(value => value.toFixed(1)).join(" ")}`);
+    }
+    if (cpu?.temperature === null) logger.log("CPU temperature not available on this system.");
+    else if (cpu?.temperature !== undefined) logger.log(`CPU Temp: ${cpu.temperature}°C`);
+    if (disks?.length === 0) logger.log("Disk usage unavailable.");
+    for (const disk of disks ?? []) {
+        logger.log(consolePresenter.progressBar(disk.percentUsed, `Disk ${disk.fileSystem}`));
+    }
+    if (thresholds) {
+        for (const [name, value] of Object.entries(thresholds)) {
+            if (!only || only === name) logger.verbose(`${name} threshold: ${value}${name === "temperature" ? "°C" : "%"}`);
+        }
+    }
+    if (result.score === null) return;
+    logger.log(chalk.bold(`\n${only ? "Resource" : "System"} Health Score: ${result.score} / 10 • ${result.status}`));
+    if (result.healthy) logger.log(chalk.greenBright("✔ No issues detected in measured resources"));
+    for (const item of result.findings ?? []) {
+        logger.log(chalk.red(`\n[${item.severity.toUpperCase()}] ${item.message}`));
+        for (const process of item.evidence.consumers ?? []) {
+            const percent = item.metric === "cpu" ? process.cpuPercent : process.memoryPercent;
+            logger.log(`  ${process.name} (PID ${process.pid})  ${percent.toFixed(1)}%`);
+        }
+        logger.log(`  → ${item.recommendation}`);
+    }
+    if (result.processesUnavailable) logger.log("Process details unavailable.");
+};
 
 export default consolePresenter;

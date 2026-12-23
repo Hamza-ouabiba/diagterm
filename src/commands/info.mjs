@@ -1,3 +1,4 @@
+import options from "../utils/options.mjs";
 import systemInfo from "../services/system-info.mjs";
 import presenter from "../presenters/consolePresenter.mjs";
 import dashboard from "../presenters/dashboard.mjs";
@@ -9,47 +10,47 @@ infoCommands.register = function (program) {
         .command("info")
         .description("View a system hardware overview")
         .option("-l, --live", "show a live resource dashboard")
-        .action(async (options, command) => {
+        .action(async () => {
             if (options.live) {
-                if (command.optsWithGlobals().json) {
+                if (options.json) {
                     throw new Error("--json cannot be combined with --live");
                 }
                 await dashboard.show();
                 return;
             }
-            presenter.displayResult(await systemInfo.getOverview(), command.optsWithGlobals());
+            presenter.displayResult(await systemInfo.getOverview());
         });
 
     program
         .command("cpu")
         .description("View CPU information")
         .option("-t, --temperature", "include CPU temperature")
-        .action(async (options, command) =>
-            presenter.displayResult(await systemInfo.getCpu(options), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getCpu(options)));
 
     program.command("gpu").description("View GPU information")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getGraphics(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getGraphics()));
     program.command("disk").description("View disk information")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getDisks(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getDisks()));
     program.command("memory").description("View installed memory")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getMemory(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getMemory()));
     program.command("os").description("View operating system information")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getOs(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getOs()));
     program.command("network").description("View network interfaces")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getNetwork(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getNetwork()));
 
     program.command("battery").description("View battery status and health")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getBattery(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getBattery()));
 
     program.command("sensors").description("View available temperature sensors")
-        .action(async (_options, command) =>
-            presenter.displayResult(await systemInfo.getSensors(), command.optsWithGlobals()));
+        .action(async () =>
+            presenter.displayResult(await systemInfo.getSensors()));
 
     program
         .command("processes")
@@ -62,11 +63,11 @@ infoCommands.register = function (program) {
             return result;
         }, 10)
         .option("-s, --sort <metric>", "sort by cpu or memory", "cpu")
-        .action(async (options, command) => {
+        .action(async () => {
             if (!["cpu", "memory"].includes(options.sort)) {
                 throw new Error("--sort must be either cpu or memory");
             }
-            presenter.displayResult(await systemInfo.getTopProcesses(options), command.optsWithGlobals());
+            presenter.displayResult(await systemInfo.getTopProcesses(options));
         });
 };
 

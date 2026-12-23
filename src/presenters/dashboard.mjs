@@ -12,12 +12,15 @@ local.renderBar = function (value, width = 20) {
     return `{${color}-fg}${"█".repeat(filled)}${" ".repeat(width - filled)}{/${color}-fg}`;
 }
 
+local.box = function (attributes) {
+    return blessed.box({ border: "line", tags: true, ...attributes });
+};
+
 dashboard.show = async function () {
     const screen = blessed.screen({ smartCSR: true, title: "DiagTerm" });
-    const box = (attributes) => blessed.box({ border: "line", tags: true, ...attributes });
-    const cpuBox = box({ top: 0, left: 0, width: "50%", height: "50%", label: "CPU" });
-    const memoryBox = box({ top: 0, left: "50%", width: "50%", height: "50%", label: "Memory" });
-    const networkBox = box({ top: "50%", left: 0, width: "100%", height: "50%", label: "Network" });
+    const cpuBox = local.box({ top: 0, left: 0, width: "50%", height: "50%", label: "CPU" });
+    const memoryBox = local.box({ top: 0, left: "50%", width: "50%", height: "50%", label: "Memory" });
+    const networkBox = local.box({ top: "50%", left: 0, width: "100%", height: "50%", label: "Network" });
     [cpuBox, memoryBox, networkBox].forEach((item) => screen.append(item));
 
     let stopped = false;

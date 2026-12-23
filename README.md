@@ -48,7 +48,7 @@ diagterm diagnose
 
 Press `q` or `Ctrl+C` to leave the live dashboard.
 
-Add `--json` before a command to receive structured output:
+Use `--verbose` or `--json` before or after any command. Verbose messages stay out of JSON output and the live dashboard. The live dashboard cannot be combined with `--json`.
 
 ```bash
 diagterm --json info
@@ -60,6 +60,33 @@ The process limit must be between 1 and 100. Sensor availability varies by
 operating system and hardware. On Windows, an Administrator terminal can
 sometimes expose readings that are unavailable to a normal terminal, but many
 systems do not publish CPU temperatures through Windows at all.
+
+## Smart diagnosis
+
+```bash
+diagterm diagnose
+diagterm diagnose --only memory
+diagterm diagnose --deep --verbose
+diagterm --json diagnose --deep --duration 30 --only cpu
+```
+
+The quick check reads each resource once. Use `--only` with `cpu`, `memory`,
+`disk` or `temperature` to limit collection and scoring to one resource.
+
+Deep mode samples CPU once per second for 10 seconds by default. Set
+`--duration` to 2–300 seconds. A CPU warning requires at least 80% of readings
+to reach 85% usage. The CPU bar shows the final reading. Other resources
+are checked once at the end, so only the CPU filter supports deep mode.
+Use `--verbose` for thresholds and individual readings.
+
+Memory usage excludes available RAM. Swap usage gives context and does
+not by itself trigger a warning. When CPU or memory usage triggers a warning,
+DiagTerm lists up to three current consumers per affected resource. These
+processes may have changed since the earlier samples.
+
+JSON includes `diagnostics.findings` with severity, evidence and recommendations.
+Deep reports include `sampling` with raw percentages and summary statistics.
+If no selected resource can be measured, health and score are null.
 
 ## Development
 

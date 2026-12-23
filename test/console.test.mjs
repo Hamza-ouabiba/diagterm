@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { stripVTControlCharacters } from "node:util";
 import presenter from "../src/presenters/consolePresenter.mjs";
 
-function captureOutput(callback) {
+const local = {};
+
+local.captureOutput = function (callback) {
     const originalLog = console.log;
     const output = [];
     console.log = (value = "") => output.push(String(value));
@@ -12,10 +15,10 @@ function captureOutput(callback) {
         console.log = originalLog;
     }
     return output.join("\n");
-}
+};
 
 test("serializes results as valid indented JSON", () => {
-    const output = captureOutput(() =>
+    const output = local.captureOutput(() =>
         presenter.displayResult({ battery: { available: false } }, { json: true }));
 
     assert.deepEqual(JSON.parse(output), {
@@ -25,13 +28,13 @@ test("serializes results as valid indented JSON", () => {
 });
 
 test("renders readable sections with labels, units, and unavailable values", () => {
-    const output = captureOutput(() => presenter.displayResult({
+    const output = stripVTControlCharacters(local.captureOutput(() => presenter.displayResult({
         cpu: {
             model: "Example CPU",
             temperature: null,
             clockSpeed: 3200
         }
-    }));
+    })));
 
     assert.match(output, /CPU/);
     assert.match(output, /Model\s+Example CPU/);
@@ -41,7 +44,7 @@ test("renders readable sections with labels, units, and unavailable values", () 
 });
 
 test("renders top processes as a compact table", () => {
-    const output = captureOutput(() => presenter.displayResult({
+    const output = local.captureOutput(() => presenter.displayResult({
         sortedBy: "cpu",
         processes: [{
             pid: 42,
@@ -58,7 +61,7 @@ test("renders top processes as a compact table", () => {
 });
 
 test("renders nested object arrays as numbered cards", () => {
-    const output = captureOutput(() => presenter.displayResult({
+    const output = local.captureOutput(() => presenter.displayResult({
         graphics: {
             controllers: [
                 { model: "Integrated GPU", vram: 1024 },
@@ -76,7 +79,7 @@ test("renders nested object arrays as numbered cards", () => {
 });
 
 test("diagnostics show CPU temperature in Celsius without clipping", () => {
-    const output = captureOutput(() => presenter.displayDiagnostics({
+    const output = local.captureOutput(() => presenter.displayDiagnostics({
         memory: { percentUsed: 30 }, disks: [],
         cpu: { percentUsed: 10, temperature: 101.5 }
     }, { healthy: false, issues: [], suggestions: [], score: 8, status: "Good" }));
