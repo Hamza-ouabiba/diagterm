@@ -190,6 +190,34 @@ ui.pause.onclick = () => {
 };
 
 let inventory;
+local.appAction = function (item) {
+    if (!item.uninstall) return "—";
+    const button = local.element("button", "Preview");
+    button.setAttribute("aria-label", "Preview uninstall command for " + item.name);
+    button.onclick = () => {
+        ui.commandTitle.textContent = "Uninstall command for " + item.name;
+        const warning = item.source === "Snap"
+            ? "Running this removes all installed revisions and may remove app data. Back up important files first."
+            : "Check which other packages would be removed before confirming in your terminal.";
+        ui.commandNote.textContent = "Copying does not run the command. " + warning;
+        ui.commandText.value = item.uninstall;
+        ui.copyStatus.textContent = "";
+        ui.commandDialog.showModal();
+    };
+    return button;
+};
+
+ui.copyCommand.onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(ui.commandText.value);
+        ui.copyStatus.textContent = "Copied. Nothing has been removed.";
+    } catch {
+        ui.commandText.focus();
+        ui.commandText.select();
+        ui.copyStatus.textContent = "Clipboard unavailable. Copy the selected command manually.";
+    }
+};
+
 local.dependencyCell = function (item) {
     const label = ui.appStatus.querySelector('option[value="' + item.status + '"]').textContent;
     const badge = local.element("strong", label);
@@ -224,7 +252,7 @@ local.renderApps = function () {
         + (missing.length ? " · Unavailable: " + missing.join(", ") : "");
     ui.appRows.replaceChildren(...matches.map(item => local.element("tr",
         local.element("td", item.name), local.element("td", item.source), local.dependencyCell(item),
-        local.element("td", local.bytes(item.size), item.sharedBytes ? local.element("span", local.bytes(item.sharedBytes) + " shared") : ""))));
+        local.element("td", local.bytes(item.size), item.sharedBytes ? local.element("span", local.bytes(item.sharedBytes) + " shared") : ""), local.element("td", local.appAction(item)))));
     ui.appList.scrollTop = 0;
 };
 

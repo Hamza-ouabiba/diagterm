@@ -61,8 +61,18 @@
         </select>
     </div>
     <div class="row"><p id="appCount" role="status"></p><button id="refreshApps">Refresh list</button></div>
-    <div id="appList" class="appList"><table><thead><tr><th>Package</th><th>Source</th><th>Dependencies</th><th>Package size</th></tr></thead>
+    <div id="appList" class="appList"><table><thead><tr><th>Package</th><th>Source</th><th>Dependencies</th><th>Package size</th><th>Uninstall</th></tr></thead>
         <tbody id="appRows"></tbody></table></div>
     <p>Expand “Used by” to see package references. “Possibly unused” means no dependents were detected. Check your own usage before removing anything.</p>
+</dialog>
+<dialog id="commandDialog" aria-labelledby="commandTitle">
+    <h2 id="commandTitle">Uninstall command</h2>
+    <p id="commandNote"></p>
+    <input id="commandText" readonly aria-label="Terminal command">
+    <p id="copyStatus" role="status"></p>
+    <div class="row">
+        <form method="dialog"><button>Back to apps</button></form>
+        <button id="copyCommand">Copy uninstall command</button>
+    </div>
 </dialog>
 </body></html>

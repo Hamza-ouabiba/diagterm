@@ -62,6 +62,9 @@ dialog input{flex:1;min-width:145px;padding:10px;border:1px solid #cddadb;border
 .appList td,.appList th{padding:10px 8px}
 .appList td:last-child{color:#087856;white-space:nowrap;font-weight:650}
 #apps{width:min(920px,96vw)}
+#commandTitle{overflow-wrap:anywhere}
+#commandText{width:100%;font-family:monospace;background:#f2f6f6}
+#copyCommand{background:#0a755b;color:white}
 .appList td:nth-child(4){white-space:nowrap}
 #disks p,.appList td span{display:block;color:#5b7077;font-size:12px;margin:4px 0 0}
 .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;background:#eef1f3;color:#46585d;white-space:nowrap}
