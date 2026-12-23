@@ -7,6 +7,7 @@
   "author": "hamza-ouabiba",
   "license": "ISC",
   "bin": {
+    "diag": "diag.mjs",
     "diagterm": "diag.mjs"
   },
   "scripts": {

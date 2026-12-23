@@ -29,6 +29,8 @@ npm link
 
 ## Usage
 
+After linking, you can use `diag` as a shortcut for `diagterm`. For example, `diag info` runs `diagterm info`.
+
 ```text
 diagterm info
 diagterm info --live

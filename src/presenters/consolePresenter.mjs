@@ -5,11 +5,11 @@ import logger from "../utils/logger.mjs";
 
 const consolePresenter = {};
 
-consolePresenter.displayJson = function(data) {
+consolePresenter.displayJson = function (data) {
     logger.log(JSON.stringify(data, null, 2));
 }
 
-consolePresenter.displayResult = function(data, settings = options) {
+consolePresenter.displayResult = function (data, settings = options) {
     if (settings.json) {
         consolePresenter.displayJson(data);
     } else if (Array.isArray(data?.processes)) {
@@ -19,7 +19,7 @@ consolePresenter.displayResult = function(data, settings = options) {
     }
 };
 
-consolePresenter.displayInfo = function(data) {
+consolePresenter.displayInfo = function (data) {
     if (data === null || typeof data !== "object") {
         logger.log(consolePresenter.formatValue("", data));
         return;
@@ -60,7 +60,7 @@ consolePresenter.printSection = function (key, value, level = 0) {
     }
 }
 
-consolePresenter.printObject = function(object, level) {
+consolePresenter.printObject = function (object, level) {
     const entries = Object.entries(object);
     const scalarEntries = entries.filter(([, value]) =>
         value === null || typeof value !== "object");
@@ -93,7 +93,7 @@ consolePresenter.printObject = function(object, level) {
     }
 }
 
-consolePresenter.formatLabel = function(key) {
+consolePresenter.formatLabel = function (key) {
     const label = String(key)
         .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
         .replace(/[_-]+/g, " ")
@@ -102,7 +102,7 @@ consolePresenter.formatLabel = function(key) {
         (word) => word.toUpperCase());
 }
 
-consolePresenter.formatValue = function(key, value) {
+consolePresenter.formatValue = function (key, value) {
     if (value === null || value === undefined || value === "") return chalk.dim("Unavailable");
     if (typeof value === "boolean") return value ? chalk.green("Yes") : chalk.yellow("No");
     const normalizedKey = key.toLowerCase();
@@ -119,7 +119,7 @@ consolePresenter.formatValue = function(key, value) {
     return String(value);
 }
 
-consolePresenter.displayProcesses = function(data) {
+consolePresenter.displayProcesses = function (data) {
     logger.log(chalk.cyanBright.bold(`TOP PROCESSES — BY ${data.sortedBy.toUpperCase()}`));
     logger.log(chalk.dim("─".repeat(72)));
     if (data.processes.length === 0) {
@@ -153,7 +153,7 @@ consolePresenter.displayProcesses = function(data) {
     });
 }
 
-consolePresenter.progressBar = function(value, label) {
+consolePresenter.progressBar = function (value, label) {
     const percentage = format.clampPercentage(value);
     const width = 30;
     const filled = Math.floor((percentage * width) / 100);
@@ -162,7 +162,7 @@ consolePresenter.progressBar = function(value, label) {
         : percentage <= 70 ? chalk.yellowBright(text) : chalk.red(text);
 }
 
-consolePresenter.displayDiagnostics = function(snapshot, result, { sampling, thresholds, only } = {}) {
+consolePresenter.displayDiagnostics = function (snapshot, result, { sampling, thresholds, only } = {}) {
     const { memory, cpu, disks } = snapshot;
     logger.log(chalk.bold(only ? `Diagnosis • ${only}` : "System diagnosis"));
     if (memory) {
