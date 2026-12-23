@@ -1,3 +1,4 @@
+import serveCommand from "./commands/serve.mjs";
 import fs from "fs-extra";
 import options from "./utils/options.mjs";
 import logger from "./utils/logger.mjs";
@@ -29,6 +30,7 @@ cli.createProgram = function () {
 
     infoCommands.register(program);
     diagnoseCommand.register(program);
+    serveCommand.register(program);
     return program;
 };
 
