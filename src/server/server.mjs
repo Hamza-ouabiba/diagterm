@@ -33,10 +33,14 @@ server.start = async function (port, source = monitor.create()) {
             || req.headers["sec-fetch-site"] === "cross-site") {
             return res.writeHead(403).end();
         }
-        if (req.method !== "GET") return res.writeHead(405, { Allow: "GET" }).end();
+        if (req.method !== "GET") {
+            return res.writeHead(405, { Allow: "GET" }).end();
+        }
         const path = req.url.split("?")[0];
         const file = files.get(path);
-        if (file) return res.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" }).end(file.body);
+        if (file) {
+            return res.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" }).end(file.body);
+        }
         if (path === "/api/apps") {
             const refresh = req.url === "/api/apps?refresh=1";
             if (!inventory || Date.now() >= expires || (refresh && Date.now() - lastScan >= 3000)) {
@@ -75,11 +79,17 @@ server.start = async function (port, source = monitor.create()) {
         source.refresh();
         const data = source.snapshot();
         history.push({ timestamp: data.timestamp, cpu: data.cpu.percentUsed, memory: data.memory?.percentUsed });
-        if (history.length > 300) history.shift();
-        if (!clients.size) return;
+        if (history.length > 300) {
+            history.shift();
+        }
+        if (!clients.size) {
+            return;
+        }
         const event = "data: " + JSON.stringify(data) + "\n\n";
         for (const client of clients) {
-            if (!client.writableNeedDrain) client.write(event);
+            if (!client.writableNeedDrain) {
+                client.write(event);
+            }
         }
     }, 1000);
     const web = { url: "http://" + address };

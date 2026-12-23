@@ -17,7 +17,9 @@ local.debian = async function (apt) {
     const desktop = new Set(owners.stdout.split("\n").map(line => line.split(": ")[0]));
     const items = stdout.split("\n").flatMap(line => {
         const [name, size, state, essential, protectedFlag, priority, requires, provides, section] = line.split("\t");
-        if (state !== "installed") return [];
+        if (state !== "installed") {
+            return [];
+        }
         const application = desktop.has(name);
         const protectedPackage = essential === "yes" || protectedFlag === "yes"
             || ["required", "important"].includes(priority) || /^linux-(image|modules|headers)-/.test(name);
@@ -35,11 +37,15 @@ local.snap = async function () {
     const totals = new Map();
     for (const file of await readdir(directory)) {
         const match = /^(.+)_([^_]+)\.snap$/.exec(file);
-        if (!match) continue;
+        if (!match) {
+            continue;
+        }
         const { size, nlink } = await stat(directory + "/" + file);
         const total = totals.get(match[1]) ?? { size: 0, sharedBytes: 0 };
         total.size += size;
-        if (nlink > 1) total.sharedBytes += size;
+        if (nlink > 1) {
+            total.sharedBytes += size;
+        }
         totals.set(match[1], total);
     }
     const items = await Promise.all(Array.from(totals, async ([name, total]) => {
@@ -57,7 +63,9 @@ local.flatpak = async function () {
     return stdout.split("\n").flatMap(line => {
         const [name, label, ref, installation] = line.split("\t");
         const match = label?.trim().match(/^([\d.]+)\s*([kKMGT]?)B$/);
-        if (!match) return [];
+        if (!match) {
+            return [];
+        }
         const size = Number(match[1]) * 1000 ** ["", "K", "M", "G", "T"].indexOf(match[2].toUpperCase());
         return [{ name, size, ref, installation }];
     });
@@ -72,8 +80,12 @@ local.uninstall = function (source, item) {
         return `brew uninstall --${item.type} ${item.token}`;
     }
     if (item.eligible && /^[a-zA-Z0-9][a-zA-Z0-9_.+@-]*$/.test(item.name)) {
-        if (source === "RPM") return "sudo dnf remove " + item.name;
-        if (source === "Pacman") return "sudo pacman -R " + item.name;
+        if (source === "RPM") {
+            return "sudo dnf remove " + item.name;
+        }
+        if (source === "Pacman") {
+            return "sudo pacman -R " + item.name;
+        }
     }
     if (source === "Debian" && item.eligible && /^[a-z0-9][a-z0-9+.\-]*[a-z0-9](?::[a-z0-9-]+)?$/.test(item.name)) {
         return "sudo apt remove " + item.name;
@@ -98,10 +110,12 @@ apps.collect = async function (sources) {
                 const { name, size } = item;
                 const { status, usedBy } = dependencies.describe(source, item);
                 const blocked = ["protected", "in-use", "unused"].includes(status);
-                if (Number.isFinite(size) && size > 0) entries.push({
+                if (Number.isFinite(size) && size > 0) {
+                    entries.push({
                     name, size, source, status, usedBy, sharedBytes: item.sharedBytes,
                     uninstall: blocked ? null : local.uninstall(source, item)
                 });
+                }
             }
         } catch {
             unavailable.push(source);

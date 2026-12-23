@@ -26,7 +26,9 @@ consolePresenter.displayInfo = function (data) {
     }
     const sections = Object.entries(data);
     sections.forEach(([key, value], index) => {
-        if (index > 0) logger.log("");
+        if (index > 0) {
+            logger.log("");
+        }
         consolePresenter.printSection(key, value);
     });
 }
@@ -49,7 +51,9 @@ consolePresenter.printSection = function (key, value, level = 0) {
         value.forEach((item, index) => {
             logger.log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
             consolePresenter.printObject(item, level + 2);
-            if (index < value.length - 1) logger.log("");
+            if (index < value.length - 1) {
+                logger.log("");
+            }
         });
         return;
     }
@@ -75,7 +79,9 @@ consolePresenter.printObject = function (object, level) {
                 value.forEach((item, index) => {
                     logger.log(`${indent}${chalk.yellowBright(`  #${index + 1}`)}`);
                     consolePresenter.printObject(item, level + 2);
-                    if (index < value.length - 1) logger.log("");
+                    if (index < value.length - 1) {
+                        logger.log("");
+                    }
                 });
             } else {
                 const content = value.length
@@ -103,18 +109,32 @@ consolePresenter.formatLabel = function (key) {
 }
 
 consolePresenter.formatValue = function (key, value) {
-    if (value === null || value === undefined || value === "") return chalk.dim("Unavailable");
-    if (typeof value === "boolean") return value ? chalk.green("Yes") : chalk.yellow("No");
+    if (value === null || value === undefined || value === "") {
+        return chalk.dim("Unavailable");
+    }
+    if (typeof value === "boolean") {
+        return value ? chalk.green("Yes") : chalk.yellow("No");
+    }
     const normalizedKey = key.toLowerCase();
     if (typeof value === "number") {
-        if (normalizedKey.includes("size")) return format.formatBytes(value);
-        if (normalizedKey.includes("capacity")) return `${value} mWh`;
+        if (normalizedKey.includes("size")) {
+            return format.formatBytes(value);
+        }
+        if (normalizedKey.includes("capacity")) {
+            return `${value} mWh`;
+        }
         if (normalizedKey.includes("celsius") || normalizedKey.includes("temperature")) {
             return `${value.toFixed(1)} °C`;
         }
-        if (normalizedKey.includes("percent")) return `${value.toFixed(1)}%`;
-        if (normalizedKey.includes("speed")) return `${value} MHz`;
-        if (normalizedKey.includes("minutes")) return `${value} min`;
+        if (normalizedKey.includes("percent")) {
+            return `${value.toFixed(1)}%`;
+        }
+        if (normalizedKey.includes("speed")) {
+            return `${value} MHz`;
+        }
+        if (normalizedKey.includes("minutes")) {
+            return `${value} min`;
+        }
     }
     return String(value);
 }
@@ -178,20 +198,31 @@ consolePresenter.displayDiagnostics = function (snapshot, result, { sampling, th
         logger.log(`${highCount}/${values.length} samples at or above ${threshold}%`);
         logger.verbose(`Samples (%): ${values.map(value => value.toFixed(1)).join(" ")}`);
     }
-    if (cpu?.temperature === null) logger.log("CPU temperature not available on this system.");
-    else if (cpu?.temperature !== undefined) logger.log(`CPU Temp: ${cpu.temperature}°C`);
-    if (disks?.length === 0) logger.log("Disk usage unavailable.");
+    if (cpu?.temperature === null) {
+        logger.log("CPU temperature not available on this system.");
+    } else if (cpu?.temperature !== undefined) {
+        logger.log(`CPU Temp: ${cpu.temperature}°C`);
+    }
+    if (disks?.length === 0) {
+        logger.log("Disk usage unavailable.");
+    }
     for (const disk of disks ?? []) {
         logger.log(consolePresenter.progressBar(disk.percentUsed, `Disk ${disk.fileSystem}`));
     }
     if (thresholds) {
         for (const [name, value] of Object.entries(thresholds)) {
-            if (!only || only === name) logger.verbose(`${name} threshold: ${value}${name === "temperature" ? "°C" : "%"}`);
+            if (!only || only === name) {
+                logger.verbose(`${name} threshold: ${value}${name === "temperature" ? "°C" : "%"}`);
+            }
         }
     }
-    if (result.score === null) return;
+    if (result.score === null) {
+        return;
+    }
     logger.log(chalk.bold(`\n${only ? "Resource" : "System"} Health Score: ${result.score} / 10 • ${result.status}`));
-    if (result.healthy) logger.log(chalk.greenBright("✔ No issues detected in measured resources"));
+    if (result.healthy) {
+        logger.log(chalk.greenBright("✔ No issues detected in measured resources"));
+    }
     for (const item of result.findings ?? []) {
         logger.log(chalk.red(`\n[${item.severity.toUpperCase()}] ${item.message}`));
         for (const process of item.evidence.consumers ?? []) {
@@ -200,7 +231,9 @@ consolePresenter.displayDiagnostics = function (snapshot, result, { sampling, th
         }
         logger.log(`  → ${item.recommendation}`);
     }
-    if (result.processesUnavailable) logger.log("Process details unavailable.");
+    if (result.processesUnavailable) {
+        logger.log("Process details unavailable.");
+    }
 };
 
 export default consolePresenter;

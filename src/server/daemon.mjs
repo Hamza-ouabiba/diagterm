@@ -23,7 +23,9 @@ daemon.request = async function (command = "status") {
         for await (const chunk of client) data += chunk;
         return JSON.parse(data);
     } catch (error) {
-        if (["ENOENT", "ECONNREFUSED"].includes(error.code)) return { running: false };
+        if (["ENOENT", "ECONNREFUSED"].includes(error.code)) {
+            return { running: false };
+        }
         throw error;
     } finally {
         client.destroy();
@@ -42,9 +44,13 @@ local.listen = async function (control) {
         control.listen(socket);
         await once(control, "listening");
     } catch (error) {
-        if (error.code !== "EADDRINUSE" || process.platform === "win32") throw error;
+        if (error.code !== "EADDRINUSE" || process.platform === "win32") {
+            throw error;
+        }
         const status = await daemon.request();
-        if (status.running || !(await fs.lstat(socket)).isSocket()) throw error;
+        if (status.running || !(await fs.lstat(socket)).isSocket()) {
+            throw error;
+        }
         await fs.unlink(socket);
         control.listen(socket);
         await once(control, "listening");
@@ -53,7 +59,9 @@ local.listen = async function (control) {
 
 daemon.start = async function (port) {
     const current = await daemon.request();
-    if (current.running) throw new Error("Dashboard already running at " + current.url);
+    if (current.running) {
+        throw new Error("Dashboard already running at " + current.url);
+    }
     const web = await server.start(port);
     const status = { running: true, pid: process.pid, url: web.url };
     let stopping = false;
@@ -64,8 +72,12 @@ daemon.start = async function (port) {
         let input = "";
         client.on("data", async chunk => {
             input += chunk;
-            if (input.length > 32) return client.destroy();
-            if (!input.includes("\n")) return;
+            if (input.length > 32) {
+                return client.destroy();
+            }
+            if (!input.includes("\n")) {
+                return;
+            }
             client.pause();
             if (input === "stop\n") {
                 await instance.shutdown();
@@ -76,7 +88,9 @@ daemon.start = async function (port) {
         });
     });
     instance.shutdown = async function () {
-        if (stopping) return;
+        if (stopping) {
+            return;
+        }
         stopping = true;
         control.close();
         await web.close();
@@ -104,8 +118,11 @@ daemon.background = function (port) {
         child.once("message", result => {
             child.disconnect();
             child.unref();
-            if (result.error) reject(new Error(result.error));
-            else resolve(result);
+            if (result.error) {
+                reject(new Error(result.error));
+            } else {
+                resolve(result);
+            }
         });
     });
 };

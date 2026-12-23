@@ -202,8 +202,12 @@ systemInfo.collectDiagnosticSnapshot = async function ({ only, cpuUsage } = {}) 
     }
     if (local.include(only, "cpu") || local.include(only, "temperature")) {
         snapshot.cpu = {};
-        if (local.include(only, "cpu")) snapshot.cpu.percentUsed = load;
-        if (local.include(only, "temperature")) snapshot.cpu.temperature = temperature?.main > 0 ? temperature.main : null;
+        if (local.include(only, "cpu")) {
+            snapshot.cpu.percentUsed = load;
+        }
+        if (local.include(only, "temperature")) {
+            snapshot.cpu.temperature = temperature?.main > 0 ? temperature.main : null;
+        }
     }
     return snapshot;
 };

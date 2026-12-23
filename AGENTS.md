@@ -1,5 +1,7 @@
 # JavaScript conventions
 
+- Use braces for every `if`, `else if`, and `else` body, including single statements.
+
 - Define private helpers on a file-scoped `const local = {};` using `local.helper = function (...) { ... };`.
 - Define public methods on the module's named object using `sampler.sampleCpu = async function (...) { ... };` and default-export the object.
 - Follow the same pattern for synchronous and asynchronous methods. Avoid standalone named function declarations.

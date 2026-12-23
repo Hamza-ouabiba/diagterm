@@ -22,11 +22,15 @@ diagnoseCommand.register = function (program) {
             .choices(["cpu", "memory", "disk", "temperature"]))
         .action(async () => {
             const { only, deep, duration, verbose, json } = options;
-            if (duration && !deep) throw new Error("--duration requires --deep");
+            if (duration && !deep) {
+                throw new Error("--duration requires --deep");
+            }
             if (deep && only && only !== "cpu") {
                 throw new Error("--deep samples CPU and requires --only cpu or no filter");
             }
-            if (deep && !json) logger.log(`Sampling CPU for ${duration ?? 10} seconds…`);
+            if (deep && !json) {
+                logger.log(`Sampling CPU for ${duration ?? 10} seconds…`);
+            }
             const sampling = deep ? await sampler.sampleCpu(duration ?? 10, diagnostics.thresholds.cpu) : undefined;
             const snapshot = await systemInfo.collectDiagnosticSnapshot({
                 only, cpuUsage: sampling?.values.at(-1)
@@ -36,7 +40,9 @@ diagnoseCommand.register = function (program) {
                 ? await systemInfo.getDiagnosticProcesses(metrics).catch(() => null)
                 : {};
             const result = diagnostics.evaluate(snapshot, sampling, processes ?? {});
-            if (!processes) result.processesUnavailable = true;
+            if (!processes) {
+                result.processesUnavailable = true;
+            }
             if (json) {
                 presenter.displayJson({ snapshot, diagnostics: result, sampling,
                     thresholds: verbose ? diagnostics.thresholds : undefined });

@@ -10,8 +10,12 @@ diagnostics.thresholds = Object.freeze({
 
 diagnostics.processMetrics = function (snapshot, sampling) {
     const metrics = [];
-    if (sampling?.sustained ?? (snapshot.cpu?.percentUsed >= diagnostics.thresholds.cpu)) metrics.push("cpu");
-    if (snapshot.memory?.percentUsed >= diagnostics.thresholds.memory) metrics.push("memory");
+    if (sampling?.sustained ?? (snapshot.cpu?.percentUsed >= diagnostics.thresholds.cpu)) {
+        metrics.push("cpu");
+    }
+    if (snapshot.memory?.percentUsed >= diagnostics.thresholds.memory) {
+        metrics.push("memory");
+    }
     return metrics;
 };
 

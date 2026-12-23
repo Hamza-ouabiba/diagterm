@@ -36,7 +36,9 @@ monitor.create = function (collectors = local.collectors) {
     instance.refresh = function (now = Date.now()) {
         const tasks = [];
         for (const [name, [interval, collect]] of Object.entries(collectors)) {
-            if (pending.has(name) || now < next[name]) continue;
+            if (pending.has(name) || now < next[name]) {
+                continue;
+            }
             pending.add(name);
             next[name] = now + interval;
             tasks.push(Promise.resolve().then(collect).then(value => {

@@ -5,8 +5,12 @@ const serveCommand = {};
 const local = {};
 
 local.display = function (status) {
-    if (options.json) return logger.log(JSON.stringify(status));
-    if (status.running) return logger.log(`DiagTerm dashboard  ${status.url}  (PID ${status.pid})`);
+    if (options.json) {
+        return logger.log(JSON.stringify(status));
+    }
+    if (status.running) {
+        return logger.log(`DiagTerm dashboard  ${status.url}  (PID ${status.pid})`);
+    }
     logger.log(status.stopped ? "Dashboard stopped." : "Dashboard is not running.");
 };
 

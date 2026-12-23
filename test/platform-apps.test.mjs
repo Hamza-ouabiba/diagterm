@@ -26,8 +26,12 @@ test("Windows lists estimated sizes and restricts WinGet previews", async () => 
 test("macOS can measure apps without Homebrew and maps installed casks by token", async () => {
     for (const available of [true, false]) {
         const sources = await platformApps.sources({}, "darwin", () => available, async (file, args) => {
-            if (file === "/usr/bin/du") return "150\t/Applications/Editor.app\n90\t/opt/homebrew/Cellar/example";
-            if (args[0] === "--prefix") return "/opt/homebrew";
+            if (file === "/usr/bin/du") {
+                return "150\t/Applications/Editor.app\n90\t/opt/homebrew/Cellar/example";
+            }
+            if (args[0] === "--prefix") {
+                return "/opt/homebrew";
+            }
             return JSON.stringify({ formulae: [{ name: "example" }],
                 casks: [{ token: "editor-app", artifacts: [{ app: ["Editor.app"] }] }] });
         }, async () => ["Editor.app"]);

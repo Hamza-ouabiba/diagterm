@@ -4,8 +4,12 @@ const dependencies = {};
 const local = {};
 
 local.link = function (index, provider, user) {
-    if (!provider || !user || provider === user) return;
-    if (!index.has(provider)) index.set(provider, new Set());
+    if (!provider || !user || provider === user) {
+        return;
+    }
+    if (!index.has(provider)) {
+        index.set(provider, new Set());
+    }
     index.get(provider).add(user);
 };
 
@@ -18,7 +22,9 @@ local.snapRequest = function (path) {
             response.on("error", reject);
             response.on("end", () => {
                 try {
-                    if (response.statusCode !== 200) throw new Error("Snap metadata unavailable");
+                    if (response.statusCode !== 200) {
+                        throw new Error("Snap metadata unavailable");
+                    }
                     resolve(JSON.parse(body).result);
                 } catch (error) {
                     reject(error);
@@ -36,19 +42,25 @@ dependencies.snap = async function (items, request = local.snapRequest) {
     ]);
     const users = new Map();
     const installed = new Map(snaps.map(snap => [snap.name, snap]));
-    for (const snap of snaps) local.link(users, snap.base, snap.name);
+    for (const snap of snaps) {
+        local.link(users, snap.base, snap.name);
+    }
     for (const { plug, slot } of connections.established) {
         local.link(users, slot.snap, plug.snap);
     }
     for (const plug of connections.plugs) {
         const provider = plug.attrs?.["default-provider"];
-        if (provider) local.link(users, provider.split(":")[0], plug.snap);
+        if (provider) {
+            local.link(users, provider.split(":")[0], plug.snap);
+        }
     }
     const providers = new Set(connections.slots.filter(slot => slot.interface === "content")
         .map(slot => slot.snap));
     for (const item of items) {
         const snap = installed.get(item.name);
-        if (!snap) continue;
+        if (!snap) {
+            continue;
+        }
         item.usedBy = [...(users.get(item.name) ?? [])].sort();
         item.protected = snap.type !== "app" || snap.status !== "active";
         item.application = Boolean(item.eligible || snap.apps?.length);
@@ -63,13 +75,17 @@ local.names = function (field) {
 dependencies.debian = function (items, removable) {
     const users = new Map();
     for (const item of items) {
-        for (const name of local.names(item.requires)) local.link(users, name, item.name);
+        for (const name of local.names(item.requires)) {
+            local.link(users, name, item.name);
+        }
     }
     for (const item of items) {
         const usedBy = new Set();
         for (const name of local.names(item.name + "," + item.provides)) {
             for (const user of users.get(name) ?? []) {
-                if (user !== item.name) usedBy.add(user);
+                if (user !== item.name) {
+                    usedBy.add(user);
+                }
             }
         }
         item.usedBy = [...usedBy].sort();
@@ -80,13 +96,21 @@ dependencies.debian = function (items, removable) {
 dependencies.describe = function (source, item) {
     const usedBy = item.usedBy ?? [];
     let status = "unknown";
-    if (item.protected) status = "protected";
-    else if (usedBy.length) status = "in-use";
-    else if (item.unused) status = "unused";
-    else if (item.application || source === "Flatpak" || source === "Windows"
+    if (item.protected) {
+        status = "protected";
+    } else if (usedBy.length) {
+        status = "in-use";
+    } else if (item.unused) {
+        status = "unused";
+    } else if (item.application || source === "Flatpak" || source === "Windows"
         || (source === "macOS" && item.type !== "formula")
-        || (["RPM", "Pacman"].includes(source) && item.eligible)) status = "application";
-    return { status, usedBy };
+        || (["RPM", "Pacman"].includes(source) && item.eligible)) {
+        status = "application";
+    }
+    return { 
+        status, 
+        usedBy 
+    };
 };
 
 export default dependencies;

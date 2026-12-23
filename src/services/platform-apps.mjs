@@ -17,10 +17,14 @@ local.run = async function (file, args) {
 
 local.find = async function (name) {
     const dirs = (process.env.PATH ?? "").split(path.delimiter);
-    if (process.platform === "darwin") dirs.push("/opt/homebrew/bin", "/usr/local/bin");
+    if (process.platform === "darwin") {
+        dirs.push("/opt/homebrew/bin", "/usr/local/bin");
+    }
     for (const dir of dirs.filter(dir => path.isAbsolute(dir))) {
         const file = path.join(dir, name);
-        if (await access(file, constants.X_OK).then(() => true, () => false)) return file;
+        if (await access(file, constants.X_OK).then(() => true, () => false)) {
+            return file;
+        }
     }
 };
 
@@ -39,7 +43,9 @@ local.windows = async function (run, winget) {
     const names = new Set();
     const duplicates = new Set();
     for (const row of rows) {
-        if (names.has(row.DisplayName)) duplicates.add(row.DisplayName);
+        if (names.has(row.DisplayName)) {
+            duplicates.add(row.DisplayName);
+        }
         names.add(row.DisplayName);
     }
     return rows.map(row => ({
@@ -51,14 +57,20 @@ local.windows = async function (run, winget) {
 local.mac = async function (run, brew, list) {
     const paths = new Map();
     for (const file of await list("/Applications")) {
-        if (file.endsWith(".app")) paths.set("/Applications/" + file, { name: file.slice(0, -4) });
+        if (file.endsWith(".app")) {
+            paths.set("/Applications/" + file, { name: file.slice(0, -4) });
+        }
     }
     if (brew) {
         await local.addBrew(paths, run, brew).catch(() => {});
     }
-    if (!paths.size) return [];
+    if (!paths.size) {
+        return [];
+    }
     const output = await run("/usr/bin/du", ["-sk", ...paths.keys()]).catch(error => {
-        if (error.stdout) return error.stdout;
+        if (error.stdout) {
+            return error.stdout;
+        }
         throw error;
     });
     return output.split("\n").flatMap(line => {
@@ -76,9 +88,13 @@ local.addBrew = async function (paths, run, brew) {
     for (const { token, artifacts } of installed.casks) {
         for (const artifact of artifacts) {
             const target = artifact.app?.[1]?.target ?? artifact.app?.[0];
-            if (typeof target !== "string") continue;
+            if (typeof target !== "string") {
+                continue;
+            }
             const item = paths.get("/Applications/" + path.basename(target));
-            if (item) Object.assign(item, { type: "cask", token });
+            if (item) {
+                Object.assign(item, { type: "cask", token });
+            }
         }
     }
 };
@@ -111,7 +127,9 @@ local.arch = async function (run, pacman) {
     return output.split(/\n\n/).flatMap(block => {
         const name = block.match(/^Name\s*:\s*(\S+)/m)?.[1];
         const match = block.match(/^Installed Size\s*:\s*([\d.]+)\s*(B|KiB|MiB|GiB)/m);
-        if (!name || !match) return [];
+        if (!name || !match) {
+            return [];
+        }
         const size = Number(match[1]) * 1024 ** ["B", "KiB", "MiB", "GiB"].indexOf(match[2]);
         return [{ name, size, eligible: desktop.has(name) }];
     });
@@ -126,15 +144,27 @@ platformApps.sources = async function (linux, platform = process.platform, find 
         const brew = await find("brew");
         return { macOS: () => local.mac(run, brew, list) };
     }
-    if (platform !== "linux") return {};
+    if (platform !== "linux") {
+        return {};
+    }
     const [dpkg, apt, snap, flatpak, rpm, dnf, pacman] = await Promise.all(
         ["dpkg-query", "apt", "snap", "flatpak", "rpm", "dnf", "pacman"].map(find));
     const sources = {};
-    if (dpkg) sources.Debian = () => linux.debian(Boolean(apt));
-    if (snap) sources.Snap = linux.snap;
-    if (flatpak) sources.Flatpak = linux.flatpak;
-    if (rpm) sources.RPM = () => local.rpm(run, rpm, dnf);
-    if (pacman) sources.Pacman = () => local.arch(run, pacman);
+    if (dpkg) {
+        sources.Debian = () => linux.debian(Boolean(apt));
+    }
+    if (snap) {
+        sources.Snap = linux.snap;
+    }
+    if (flatpak) {
+        sources.Flatpak = linux.flatpak;
+    }
+    if (rpm) {
+        sources.RPM = () => local.rpm(run, rpm, dnf);
+    }
+    if (pacman) {
+        sources.Pacman = () => local.arch(run, pacman);
+    }
     return sources;
 };
 

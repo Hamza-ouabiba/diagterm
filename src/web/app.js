@@ -12,7 +12,9 @@ local.element = function (tag, ...children) {
 };
 
 local.bytes = function (value) {
-    if (!Number.isFinite(value)) return "—";
+    if (!Number.isFinite(value)) {
+        return "—";
+    }
     const index = Math.min(4, Math.floor(Math.log2(Math.max(1, value)) / 10));
     return (value / 1024 ** index).toFixed(1) + " " + ["B", "KB", "MB", "GB", "TB"][index];
 };
@@ -64,7 +66,9 @@ local.chart = function () {
         let previous;
         for (const point of readings) {
             const age = (latest.timestamp - point.timestamp) / 1000;
-            if (age > duration || !Number.isFinite(point[key])) continue;
+            if (age > duration || !Number.isFinite(point[key])) {
+                continue;
+            }
             const x = 40 + (w - 44) * (1 - age / duration);
             const y = 10 + (100 - point[key]) * (h - 36) / 100;
             ctx.beginPath();
@@ -91,7 +95,9 @@ local.tasks = function () {
     ui.tasks.replaceChildren(...rows.map(item => local.element("tr",
         ...[item.name, item.pid, local.percent(item.cpuPercent), local.percent(item.memoryPercent)]
             .map(text => local.element("td", String(text))))));
-    if (!rows.length) ui.tasks.append(local.element("tr", local.element("td", "No readings")));
+    if (!rows.length) {
+        ui.tasks.append(local.element("tr", local.element("td", "No readings")));
+    }
 };
 
 local.volume = function (disk) {
@@ -99,7 +105,9 @@ local.volume = function (disk) {
     const detail = local.detail(label, local.bytes(disk.used) + " / " + local.bytes(disk.size)
         + " · " + local.percent(disk.percentUsed), disk.percentUsed);
     if (Number.isFinite(disk.available)) {
-        if (!initialSpace.has(label)) initialSpace.set(label, disk.available);
+        if (!initialSpace.has(label)) {
+            initialSpace.set(label, disk.available);
+        }
         const delta = disk.available - initialSpace.get(label);
         const change = (delta > 0 ? "+" : delta < 0 ? "−" : "") + local.bytes(Math.abs(delta));
         detail.append(local.element("p", local.bytes(disk.available) + " available · " + change + " since opening"));
@@ -109,7 +117,9 @@ local.volume = function (disk) {
 
 local.render = function (data) {
     latest = data;
-    if (data.history) readings.splice(0, readings.length, ...data.history);
+    if (data.history) {
+        readings.splice(0, readings.length, ...data.history);
+    }
     const { cpu, memory, network, overview, battery, diagnose, disks = [] } = data;
     const volumes = disks ?? [];
     const busiest = volumes.reduce((a, b) => a?.percentUsed > b.percentUsed ? a : b, null);
@@ -126,7 +136,9 @@ local.render = function (data) {
         local.metric("CPU temperature", cpu.temperature ? cpu.temperature + " °C" : "—", cpu.temperature ? "Main sensor" : "No reading")
     );
     readings.push({ timestamp: data.timestamp, cpu: cpu.percentUsed, memory: memory?.percentUsed });
-    if (readings.length > 301) readings.shift();
+    if (readings.length > 301) {
+        readings.shift();
+    }
     local.chart();
     local.tasks();
     ui.health.replaceChildren(local.element("strong", (diagnose.score ?? "—") + " / 10"),
@@ -134,7 +146,9 @@ local.render = function (data) {
             local.element("p", local.element("b", item.message), " ", item.recommendation)));
     ui.network.replaceChildren(...(network ?? []).map(item =>
         local.detail(item.iface, "↓ " + local.bytes(item.download) + "/s   ↑ " + local.bytes(item.upload) + "/s")));
-    if (!network?.length) ui.network.textContent = "No interface readings";
+    if (!network?.length) {
+        ui.network.textContent = "No interface readings";
+    }
     ui.specs.replaceChildren(
         local.detail("System", overview ? [overview.hostname, overview.platform, overview.release, overview.arch].join(" · ") : "—"),
         local.detail("CPU", overview?.cpu?.model ?? "—"),
@@ -146,7 +160,9 @@ local.render = function (data) {
     );
     ui.cores.replaceChildren(...cores.map((value, i) => local.detail("CPU " + (i + 1), local.percent(value), value)));
     ui.disks.replaceChildren(...volumes.map(local.volume));
-    if (!volumes.length) ui.disks.textContent = "No volume readings";
+    if (!volumes.length) {
+        ui.disks.textContent = "No volume readings";
+    }
 };
 
 const icons = [
@@ -181,7 +197,9 @@ local.connection = function () {
 };
 stream.onopen = stream.onerror = local.connection;
 stream.onmessage = event => {
-    if (!paused) local.render(JSON.parse(event.data));
+    if (!paused) {
+        local.render(JSON.parse(event.data));
+    }
 };
 ui.pause.onclick = () => {
     paused = !paused;
@@ -191,7 +209,9 @@ ui.pause.onclick = () => {
 
 let inventory;
 local.appAction = function (item) {
-    if (!item.uninstall) return "—";
+    if (!item.uninstall) {
+        return "—";
+    }
     const button = local.element("button", "Preview");
     button.setAttribute("aria-label", "Preview uninstall command for " + item.name);
     button.onclick = () => {
@@ -226,7 +246,9 @@ local.dependencyCell = function (item) {
     if (item.usedBy.length) {
         const details = local.element("details", local.element("summary", "Used by " + item.usedBy.length));
         details.ontoggle = () => {
-            if (details.open && !details.querySelector("p")) details.append(local.element("p", item.usedBy.join(", ")));
+            if (details.open && !details.querySelector("p")) {
+                details.append(local.element("p", item.usedBy.join(", ")));
+            }
         };
         cell.append(details);
     }
@@ -234,7 +256,9 @@ local.dependencyCell = function (item) {
 };
 
 local.renderApps = function () {
-    if (!inventory) return;
+    if (!inventory) {
+        return;
+    }
     const notes = {
         win32: "Windows · Estimated installed sizes. Apps without reported sizes are omitted.",
         darwin: "macOS · Application bundles and Homebrew formulae. Previews require a matching Homebrew package.",
@@ -258,7 +282,9 @@ local.renderApps = function () {
 
 ui.appSearch.oninput = ui.appSize.onchange = local.renderApps;
 ui.appStatus.onchange = () => {
-    if (ui.appStatus.value === "unused") ui.appSize.value = "0";
+    if (ui.appStatus.value === "unused") {
+        ui.appSize.value = "0";
+    }
     local.renderApps();
 };
 ui.showApps.onclick = async () => {
@@ -276,7 +302,9 @@ local.loadApps = async function (refresh) {
     inventory = null;
     try {
         const response = await fetch(refresh ? "/api/apps?refresh=1" : "/api/apps");
-        if (!response.ok) throw new Error();
+        if (!response.ok) {
+            throw new Error();
+        }
         inventory = await response.json();
         local.renderApps();
     } catch {
