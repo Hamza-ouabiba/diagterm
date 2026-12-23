@@ -1,8 +1,9 @@
 import si from "systeminformation";
 
 const systemInfo = {};
+const local = {};
 
-function mapDisk(disk) {
+local.mapDisk = function (disk) {
     return {
         name: disk.name,
         type: disk.type,
@@ -12,7 +13,7 @@ function mapDisk(disk) {
     };
 }
 
-function mapMemory(stick) {
+local.mapMemory = function (stick) {
     return {
         type: stick.type,
         manufacturer: stick.manufacturer,
@@ -21,7 +22,7 @@ function mapMemory(stick) {
     };
 }
 
-function cpuModel(cpu) {
+local.cpuModel = function (cpu) {
     return [cpu.manufacturer, cpu.brand].filter(Boolean).join(" - ") || null;
 }
 
@@ -51,11 +52,11 @@ systemInfo.getGraphics = async function () {
 }
 
 systemInfo.getDisks = async function () {
-    return { disks: (await si.diskLayout()).map(mapDisk) };
+    return { disks: (await si.diskLayout()).map(local.mapDisk) };
 }
 
 systemInfo.getMemory = async function () {
-    return { memory: (await si.memLayout()).map(mapMemory) };
+    return { memory: (await si.memLayout()).map(local.mapMemory) };
 }
 
 systemInfo.getOs = async function () {
@@ -153,9 +154,9 @@ systemInfo.getTopProcesses = async function ({ limit = 10, sort = "cpu" } = {}) 
 systemInfo.getOverview = async function () {
     const [cpu, memory, disks] = await Promise.all([si.cpu(), si.memLayout(), si.diskLayout()]);
     return {
-        cpu: { model: cpuModel(cpu), cores: cpu.cores },
-        memory: memory.map(mapMemory),
-        disks: disks.map(mapDisk)
+        cpu: { model: local.cpuModel(cpu), cores: cpu.cores },
+        memory: memory.map(local.mapMemory),
+        disks: disks.map(local.mapDisk)
     };
 }
 
