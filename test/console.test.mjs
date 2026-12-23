@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import presenter from "../src/presenters/console.mjs";
+import presenter from "../src/presenters/consolePresenter.mjs";
 
 function captureOutput(callback) {
     const originalLog = console.log;
@@ -73,4 +73,12 @@ test("renders nested object arrays as numbered cards", () => {
     assert.match(output, /#2[\s\S]*Discrete GPU/);
     assert.match(output, /Displays \(1\)/);
     assert.doesNotMatch(output, /\[object Object\]/);
+});
+
+test("diagnostics show CPU temperature in Celsius without clipping", () => {
+    const output = captureOutput(() => presenter.displayDiagnostics({
+        memory: { percentUsed: 30 }, disks: [],
+        cpu: { percentUsed: 10, temperature: 101.5 }
+    }, { healthy: false, issues: [], suggestions: [], score: 8, status: "Good" }));
+    assert.match(output, /CPU Temp: 101\.5°C/);
 });

@@ -1,7 +1,9 @@
+import { createRequire } from "node:module";
 import { Command } from "commander";
 import diagnoseCommand from "./commands/diagnose.mjs";
 import infoCommands from "./commands/info.mjs";
 
+const { version } = createRequire(import.meta.url)("../package.json");
 const cli = {};
 
 cli.createProgram = function () {
@@ -11,7 +13,8 @@ cli.createProgram = function () {
         .name("diagterm")
         .alias("diag")
         .description("Inspect system hardware and diagnose performance issues")
-        .version("1.1.0", "-v, --version")
+        .version(version, "-v, --version")
+        .option("--json", "output results as JSON");
 
     infoCommands.register(program);
     diagnoseCommand.register(program);

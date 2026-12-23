@@ -55,8 +55,8 @@ infoCommands.register = function (program) {
         .command("processes")
         .description("Show processes using the most CPU or memory")
         .option("-n, --limit <count>", "number of processes to show", (value) => {
-            const result = Number.parseInt(value, 10);
-            if (!Number.isInteger(result) || result < 1 || result > 100) {
+            const result = Number(value);
+            if (!/^[0-9]+$/.test(value) || result < 1 || result > 100) {
                 throw new Error("--limit must be an integer between 1 and 100");
             }
             return result;

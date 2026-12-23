@@ -169,7 +169,7 @@ consolePresenter.displayDiagnostics = function(snapshot, result) {
     if (snapshot.cpu.temperature === null) {
         log("CPU temperature not available on this system.");
     } else {
-        log(consolePresenter.progressBar(snapshot.cpu.temperature, "CPU Temp"));
+        log(`CPU Temp: ${snapshot.cpu.temperature}°C`);
     }
     snapshot.disks.forEach((disk) =>
         log(consolePresenter.progressBar(disk.percentUsed, `Disk ${disk.fileSystem}`)));
