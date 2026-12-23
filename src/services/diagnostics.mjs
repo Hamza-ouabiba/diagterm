@@ -1,7 +1,12 @@
 const diagnostics = {};
 const local = {};
 
-diagnostics.thresholds = Object.freeze({ memory: 80, disk: 80, cpu: 85, temperature: 85 });
+diagnostics.thresholds = Object.freeze({ 
+    memory: 80, 
+    disk: 80, 
+    cpu: 85, 
+    temperature: 85 
+});
 
 diagnostics.processMetrics = function (snapshot, sampling) {
     const metrics = [];

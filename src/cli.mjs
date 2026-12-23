@@ -1,12 +1,14 @@
-import { createRequire } from "node:module";
+import fs from "fs-extra";
 import options from "./utils/options.mjs";
 import logger from "./utils/logger.mjs";
 import { Command } from "commander";
 import diagnoseCommand from "./commands/diagnose.mjs";
 import infoCommands from "./commands/info.mjs";
 
-const { version } = createRequire(import.meta.url)("../package.json");
 const cli = {};
+
+// this will let us read version regardless of the current dir so the use of absolute path is required
+const { version } = fs.readJsonSync(new URL("../package.json", import.meta.url));
 
 cli.createProgram = function () {
     const program = new Command();
