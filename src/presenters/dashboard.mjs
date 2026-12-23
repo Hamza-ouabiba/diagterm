@@ -3,8 +3,9 @@ import systemInfo from "../services/system-info.mjs";
 import format from "../utils/format.mjs";
 
 const dashboard = {};
+const local = {};
 
-function renderBar(value, width = 20) {
+local.renderBar = function (value, width = 20) {
     const percentage = format.clampPercentage(value);
     const filled = Math.round((percentage / 100) * width);
     const color = percentage <= 30 ? "green" : percentage <= 70 ? "yellow" : "red";
@@ -29,8 +30,8 @@ dashboard.show = async function () {
         try {
             const data = await systemInfo.getLiveSnapshot();
             const memoryPercent = (data.memoryUsed / data.memoryTotal) * 100;
-            cpuBox.setContent(`Usage: ${data.cpuPercent.toFixed(1)}%\n[${renderBar(data.cpuPercent)}]\n\nCores:\n${data.cores.map((value) => value.toFixed(1)).join(" | ")}`);
-            memoryBox.setContent(`Usage: ${memoryPercent.toFixed(1)}%\n[${renderBar(memoryPercent)}]\n\nUsed: ${format.formatBytes(data.memoryUsed)}\nTotal: ${format.formatBytes(data.memoryTotal)}`);
+            cpuBox.setContent(`Usage: ${data.cpuPercent.toFixed(1)}%\n[${local.renderBar(data.cpuPercent)}]\n\nCores:\n${data.cores.map((value) => value.toFixed(1)).join(" | ")}`);
+            memoryBox.setContent(`Usage: ${memoryPercent.toFixed(1)}%\n[${local.renderBar(memoryPercent)}]\n\nUsed: ${format.formatBytes(data.memoryUsed)}\nTotal: ${format.formatBytes(data.memoryTotal)}`);
             networkBox.setContent(`Download: ${format.formatBytes(data.network.rx_sec ?? 0)}/s\nUpload: ${format.formatBytes(data.network.tx_sec ?? 0)}/s`);
             screen.render();
         } catch (error) {

@@ -1,6 +1,6 @@
 import systemInfo from "../services/system-info.mjs";
 import diagnostics from "../services/diagnostics.mjs";
-import presenter from "../presenters/console.mjs";
+import presenter from "../presenters/consolePresenter.mjs";
 
 const diagnoseCommand = {};
 

@@ -1,5 +1,5 @@
 import systemInfo from "../services/system-info.mjs";
-import presenter from "../presenters/console.mjs";
+import presenter from "../presenters/consolePresenter.mjs";
 import dashboard from "../presenters/dashboard.mjs";
 
 const infoCommands = {};
