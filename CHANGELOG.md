@@ -4,14 +4,19 @@ All notable changes to DiagTerm are documented here.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 - Added timed CPU sampling with `diagnose --deep` and `--duration`.
 - Added focused checks with `--only` and detailed output with `--verbose`.
 - Included process evidence, severity and recommendations in diagnostic reports.
+- Added `diag` as a shortcut for `diagterm`.
+- Made `--verbose` available across commands without adding log messages to JSON output.
 
 ### Changed
 - Calculate diagnostic memory usage from available RAM and show swap usage.
 - Account for CPU load when recommending how to investigate high temperatures.
+- Centralized CLI options and logging.
 
 ## [1.1.1] - 2026-12-23
 
