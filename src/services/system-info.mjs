@@ -26,6 +26,26 @@ local.cpuModel = function (cpu) {
     return [cpu.manufacturer, cpu.brand].filter(Boolean).join(" - ") || null;
 }
 
+local.rankProcesses = function (result, sort, limit) {
+    const property = sort === "memory" ? "mem" : "cpu";
+    const processes = result.list
+        .filter((process) => Number.isFinite(process[property]))
+        .sort((left, right) => right[property] - left[property])
+        .slice(0, limit)
+        .map((process) => ({
+            pid: process.pid,
+            name: process.name,
+            cpuPercent: process.cpu,
+            memoryPercent: process.mem,
+            state: process.state
+        }));
+    return { sortedBy: sort, processes };
+}
+
+local.include = function (only, metric) {
+    return !only || only === metric;
+};
+
 systemInfo.getCpu = async function ({ temperature = false } = {}) {
     const [cpu, temp] = await Promise.all([
         si.cpu(),
@@ -138,22 +158,6 @@ systemInfo.getTopProcesses = async function ({ limit = 10, sort = "cpu" } = {}) 
     return local.rankProcesses(await si.processes(), sort, limit);
 };
 
-local.rankProcesses = function (result, sort, limit) {
-    const property = sort === "memory" ? "mem" : "cpu";
-    const processes = result.list
-        .filter((process) => Number.isFinite(process[property]))
-        .sort((left, right) => right[property] - left[property])
-        .slice(0, limit)
-        .map((process) => ({
-            pid: process.pid,
-            name: process.name,
-            cpuPercent: process.cpu,
-            memoryPercent: process.mem,
-            state: process.state
-        }));
-    return { sortedBy: sort, processes };
-}
-
 systemInfo.getOverview = async function () {
     const [cpu, memory, disks] = await Promise.all([si.cpu(), si.memLayout(), si.diskLayout()]);
     return {
@@ -173,10 +177,6 @@ systemInfo.getDiagnosticProcesses = async function (metrics, limit = 3) {
 
 systemInfo.getCpuUsage = async function () {
     return (await si.currentLoad()).currentLoad;
-};
-
-local.include = function (only, metric) {
-    return !only || only === metric;
 };
 
 systemInfo.collectDiagnosticSnapshot = async function ({ only, cpuUsage } = {}) {

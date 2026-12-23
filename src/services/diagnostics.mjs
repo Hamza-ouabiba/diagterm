@@ -8,17 +8,6 @@ diagnostics.thresholds = Object.freeze({
     temperature: 85 
 });
 
-diagnostics.processMetrics = function (snapshot, sampling) {
-    const metrics = [];
-    if (sampling?.sustained ?? (snapshot.cpu?.percentUsed >= diagnostics.thresholds.cpu)) {
-        metrics.push("cpu");
-    }
-    if (snapshot.memory?.percentUsed >= diagnostics.thresholds.memory) {
-        metrics.push("memory");
-    }
-    return metrics;
-};
-
 local.addFinding = function (report, id, metric, value, message, recommendation, penalty, evidence = {}) {
     const consumers = report.processes[metric];
     const top = consumers?.[0];
@@ -31,6 +20,17 @@ local.addFinding = function (report, id, metric, value, message, recommendation,
         message, recommendation, evidence: { ...evidence, consumers }
     });
     report.score -= penalty;
+};
+
+diagnostics.processMetrics = function (snapshot, sampling) {
+    const metrics = [];
+    if (sampling?.sustained ?? (snapshot.cpu?.percentUsed >= diagnostics.thresholds.cpu)) {
+        metrics.push("cpu");
+    }
+    if (snapshot.memory?.percentUsed >= diagnostics.thresholds.memory) {
+        metrics.push("memory");
+    }
+    return metrics;
 };
 
 diagnostics.evaluate = function (snapshot, sampling, processes = {}) {

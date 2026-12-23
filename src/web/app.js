@@ -165,49 +165,16 @@ local.render = function (data) {
     }
 };
 
-const icons = [
-    "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-    "M2 12h5l3-9 4 18 3-9h5", "M4 6h16M4 12h16M4 18h16",
-    "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
-    "M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
-    "M3 4h18v7H3zM3 14h18v7H3zM6 7h2M6 17h2"
-];
-const links = document.querySelectorAll("nav a");
-links.forEach((link, index) => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("d", icons[index]);
-    svg.append(path);
-    link.prepend(svg);
-});
 local.highlight = function () {
     for (const link of links) link.classList.toggle("active", link.hash === (location.hash || "#overview"));
 };
-local.highlight();
-window.onhashchange = local.highlight;
-ui.sort.onchange = local.tasks;
-ui.range.onchange = local.chart;
-new ResizeObserver(local.chart).observe(ui.chart);
-const stream = new EventSource("/api/live");
+
 local.connection = function () {
     const live = stream.readyState === EventSource.OPEN;
     ui.connection.textContent = paused ? "Paused" : live ? "Live" : "Reconnecting";
     ui.connection.classList.toggle("live", live && !paused);
 };
-stream.onopen = stream.onerror = local.connection;
-stream.onmessage = event => {
-    if (!paused) {
-        local.render(JSON.parse(event.data));
-    }
-};
-ui.pause.onclick = () => {
-    paused = !paused;
-    ui.pause.textContent = paused ? "Resume" : "Pause";
-    local.connection();
-};
 
-let inventory;
 local.appAction = function (item) {
     if (!item.uninstall) {
         return "—";
@@ -225,17 +192,6 @@ local.appAction = function (item) {
         ui.commandDialog.showModal();
     };
     return button;
-};
-
-ui.copyCommand.onclick = async () => {
-    try {
-        await navigator.clipboard.writeText(ui.commandText.value);
-        ui.copyStatus.textContent = "Copied. Nothing has been removed.";
-    } catch {
-        ui.commandText.focus();
-        ui.commandText.select();
-        ui.copyStatus.textContent = "Clipboard unavailable. Copy the selected command manually.";
-    }
 };
 
 local.dependencyCell = function (item) {
@@ -280,20 +236,6 @@ local.renderApps = function () {
     ui.appList.scrollTop = 0;
 };
 
-ui.appSearch.oninput = ui.appSize.onchange = local.renderApps;
-ui.appStatus.onchange = () => {
-    if (ui.appStatus.value === "unused") {
-        ui.appSize.value = "0";
-    }
-    local.renderApps();
-};
-ui.showApps.onclick = async () => {
-    ui.apps.showModal();
-    ui.appSearch.focus();
-    await local.loadApps(false);
-};
-ui.refreshApps.onclick = () => local.loadApps(true);
-
 local.loadApps = async function (refresh) {
     ui.refreshApps.disabled = true;
     ui.appInfo.textContent = "";
@@ -313,3 +255,63 @@ local.loadApps = async function (refresh) {
         ui.refreshApps.disabled = false;
     }
 };
+
+const icons = [
+    "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    "M2 12h5l3-9 4 18 3-9h5", "M4 6h16M4 12h16M4 18h16",
+    "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
+    "M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+    "M3 4h18v7H3zM3 14h18v7H3zM6 7h2M6 17h2"
+];
+const links = document.querySelectorAll("nav a");
+links.forEach((link, index) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", icons[index]);
+    svg.append(path);
+    link.prepend(svg);
+});
+local.highlight();
+window.onhashchange = local.highlight;
+ui.sort.onchange = local.tasks;
+ui.range.onchange = local.chart;
+new ResizeObserver(local.chart).observe(ui.chart);
+const stream = new EventSource("/api/live");
+stream.onopen = stream.onerror = local.connection;
+stream.onmessage = event => {
+    if (!paused) {
+        local.render(JSON.parse(event.data));
+    }
+};
+ui.pause.onclick = () => {
+    paused = !paused;
+    ui.pause.textContent = paused ? "Resume" : "Pause";
+    local.connection();
+};
+
+let inventory;
+ui.copyCommand.onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(ui.commandText.value);
+        ui.copyStatus.textContent = "Copied. Nothing has been removed.";
+    } catch {
+        ui.commandText.focus();
+        ui.commandText.select();
+        ui.copyStatus.textContent = "Clipboard unavailable. Copy the selected command manually.";
+    }
+};
+
+ui.appSearch.oninput = ui.appSize.onchange = local.renderApps;
+ui.appStatus.onchange = () => {
+    if (ui.appStatus.value === "unused") {
+        ui.appSize.value = "0";
+    }
+    local.renderApps();
+};
+ui.showApps.onclick = async () => {
+    ui.apps.showModal();
+    ui.appSearch.focus();
+    await local.loadApps(false);
+};
+ui.refreshApps.onclick = () => local.loadApps(true);

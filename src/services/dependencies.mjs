@@ -36,6 +36,10 @@ local.snapRequest = function (path) {
     });
 };
 
+local.names = function (field) {
+    return field.split(/[,|]/).map(entry => entry.trim().split(/[\s:]/)[0]).filter(Boolean);
+};
+
 dependencies.snap = async function (items, request = local.snapRequest) {
     const [snaps, connections] = await Promise.all([
         request("/v2/snaps"), request("/v2/connections?select=all")
@@ -66,10 +70,6 @@ dependencies.snap = async function (items, request = local.snapRequest) {
         item.application = Boolean(item.eligible || snap.apps?.length);
         item.unused = providers.has(item.name) && !item.application && !item.usedBy.length;
     }
-};
-
-local.names = function (field) {
-    return field.split(/[,|]/).map(entry => entry.trim().split(/[\s:]/)[0]).filter(Boolean);
 };
 
 dependencies.debian = function (items, removable) {

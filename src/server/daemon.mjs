@@ -13,25 +13,6 @@ const socket = process.platform === "win32"
     ? "\\\\.\\pipe\\diagterm-" + os.userInfo().username
     : path.join(directory, "control.sock");
 
-daemon.request = async function (command = "status") {
-    const client = net.createConnection(socket);
-    client.setTimeout(3000, () => client.destroy(new Error("Dashboard control timed out")));
-    try {
-        await once(client, "connect");
-        client.write(command + "\n");
-        let data = "";
-        for await (const chunk of client) data += chunk;
-        return JSON.parse(data);
-    } catch (error) {
-        if (["ENOENT", "ECONNREFUSED"].includes(error.code)) {
-            return { running: false };
-        }
-        throw error;
-    } finally {
-        client.destroy();
-    }
-};
-
 local.listen = async function (control) {
     await fs.mkdir(directory, { recursive: true, mode: 0o700 });
     if (process.platform !== "win32") {
@@ -54,6 +35,25 @@ local.listen = async function (control) {
         await fs.unlink(socket);
         control.listen(socket);
         await once(control, "listening");
+    }
+};
+
+daemon.request = async function (command = "status") {
+    const client = net.createConnection(socket);
+    client.setTimeout(3000, () => client.destroy(new Error("Dashboard control timed out")));
+    try {
+        await once(client, "connect");
+        client.write(command + "\n");
+        let data = "";
+        for await (const chunk of client) data += chunk;
+        return JSON.parse(data);
+    } catch (error) {
+        if (["ENOENT", "ECONNREFUSED"].includes(error.code)) {
+            return { running: false };
+        }
+        throw error;
+    } finally {
+        client.destroy();
     }
 };
 
