@@ -1,3 +1,4 @@
+import dependencies from "./dependencies.mjs";
 import platformApps from "./platform-apps.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -23,6 +24,9 @@ local.debian = async function (apt) {
         return [{ name, size: Number(size) * 1024, requires, provides, application, section,
             protected: protectedPackage, eligible: apt && application && ["optional", "extra"].includes(priority) }];
     });
+    const simulation = apt ? await run("apt-get", ["-s", "autoremove"], settings).catch(() => null) : null;
+    const removable = new Set(Array.from(simulation?.stdout.matchAll(/^Remv (\S+)/gm) ?? [], match => match[1]));
+    dependencies.debian(items, removable);
     return items;
 };
 
@@ -42,6 +46,9 @@ local.snap = async function () {
         const files = await readdir(`/snap/${name}/current/meta/gui`).catch(() => []);
         return { name, ...total, eligible: files.some(file => file.endsWith(".desktop")) };
     }));
+    await dependencies.snap(items).catch(() => {
+        for (const item of items) item.eligible = false;
+    });
     return items;
 };
 
@@ -89,9 +96,11 @@ apps.collect = async function (sources) {
         try {
             for (const item of await collect()) {
                 const { name, size } = item;
+                const { status, usedBy } = dependencies.describe(source, item);
+                const blocked = ["protected", "in-use", "unused"].includes(status);
                 if (Number.isFinite(size) && size > 0) entries.push({
-                    name, size, source, sharedBytes: item.sharedBytes,
-                    uninstall: local.uninstall(source, item)
+                    name, size, source, status, usedBy, sharedBytes: item.sharedBytes,
+                    uninstall: blocked ? null : local.uninstall(source, item)
                 });
             }
         } catch {
