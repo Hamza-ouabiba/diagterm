@@ -163,10 +163,10 @@ systemInfo.getOverview = async function () {
     };
 }
 
-systemInfo.getDiagnosticProcesses = async function (metrics) {
+systemInfo.getDiagnosticProcesses = async function (metrics, limit = 3) {
     const result = await si.processes();
     return Object.fromEntries(metrics.map(metric => [
-        metric, local.rankProcesses(result, metric, 3).processes.filter(process =>
+        metric, local.rankProcesses(result, metric, limit).processes.filter(process =>
             process[metric === "cpu" ? "cpuPercent" : "memoryPercent"] > 0)
     ]));
 };
