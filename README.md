@@ -63,6 +63,44 @@ operating system and hardware. On Windows, an Administrator terminal can
 sometimes expose readings that are unavailable to a normal terminal, but many
 systems do not publish CPU temperatures through Windows at all.
 
+## Web dashboard
+
+Run `diag serve` and open [the dashboard](http://127.0.0.1:3000) in a browser
+on the same computer. Press Ctrl+C to stop the foreground server.
+
+```bash
+diag serve --background --port 8080
+diag status
+diag --json status
+diag stop
+```
+
+Use the URL printed by the command when choosing a custom port. One server
+can run per user. Closing the browser leaves the server running. On Unix,
+the CLI uses a socket inside the private `~/.diagterm` directory for status
+and shutdown. Windows uses a named pipe.
+
+CPU, memory and network refresh every second. Processes, disk usage and temperatures
+refresh every five seconds. Battery and graphics refresh every
+30 seconds. The activity chart keeps up to five minutes in memory. Pause
+freezes the current tab while the server continues collecting. The health
+score uses the quick diagnosis rules. Select CPU or memory to rank processes.
+
+The read-only HTTP server listens on IPv4 loopback. Other local programs
+and users on this computer may access its data without signing in. Avoid
+forwarding the port. Data includes the hostname, process names, PIDs and
+mount paths. Command lines are excluded.
+
+- `GET /api/apps` detects package sources on the server computer. Open **Storage → View largest apps** to search by name or filter by size. Results are cached for one minute. Use **Refresh list** after an uninstall. Snap files with additional hard links are marked shared and may stay on disk. Storage shows the net change in available space since opening the tab.
+  Linux supports Debian, Snap (including retained revisions), Flatpak, RPM and Pacman. Windows uses registry size estimates and offers exact-name previews when WinGet is detected. macOS measures bundles in `/Applications` and Homebrew formulae, with previews for matching casks and formulae. Other installations and apps without size data may be omitted.
+  Filter by dependency status and expand **Used by** to inspect references. Snap checks include bases, connections and declared default providers. Debian checks include installed dependencies, alternatives and virtual packages. Only unreferenced Snap content providers without apps and unreferenced Debian libraries listed by simulated APT autoremove are flagged as possibly unused. These are hints, not removal guarantees. Application indicates the package type. Unknown means dependency evidence is insufficient. Other platforms do not receive unused labels.
+  Select **Preview** beside a recognized app to review and copy its uninstall command. A dash means no command is offered. Commands only run if you execute them in a terminal. Review dependencies and back up app data first.
+- `GET /api` returns the latest combined JSON snapshot.
+- `GET /api/live` streams snapshots as server-sent events.
+- `GET /api/<resource>` returns one of `overview`, `cpu`, `memory`, `network`,
+  `disks`, `processes`, `gpu`, `sensors`, `battery` or `diagnose`.
+  Some readings may be missing during startup or unavailable on your hardware.
+
 ## Smart diagnosis
 
 ```bash
@@ -104,6 +142,8 @@ diagterm/
 ├── src/
 │   ├── commands/       # Commander command registration
 │   ├── presenters/     # Console and live-dashboard output
+│   ├── server/         # Local web server and shared resource monitor
+│   ├── web/            # Browser dashboard assets
 │   ├── services/       # System collection and diagnostic rules
 │   ├── utils/          # Pure formatting utilities
 │   └── cli.mjs         # CLI construction and error boundary
