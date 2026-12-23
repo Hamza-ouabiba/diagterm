@@ -11,8 +11,7 @@ cli.createProgram = function () {
         .name("diagterm")
         .alias("diag")
         .description("Inspect system hardware and diagnose performance issues")
-        .version("1.1.0")
-        .option("--json", "output machine-readable JSON");
+        .version("1.1.0", "-v, --version")
 
     infoCommands.register(program);
     diagnoseCommand.register(program);

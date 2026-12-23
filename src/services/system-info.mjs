@@ -33,7 +33,7 @@ systemInfo.getCpu = async function ({ temperature = false } = {}) {
     ]);
     const result = {
         cpu: {
-            model: cpuModel(cpu),
+            model: local.cpuModel(cpu),
             cores: cpu.cores,
             cache: cpu.cache
         }
