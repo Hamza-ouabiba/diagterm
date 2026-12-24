@@ -166,7 +166,9 @@ local.render = function (data) {
 };
 
 local.highlight = function () {
-    for (const link of links) link.classList.toggle("active", link.hash === (location.hash || "#overview"));
+    for (const link of links) {
+        link.classList.toggle("active", link.hash === (location.hash || "#overview"));
+    }
 };
 
 local.connection = function () {

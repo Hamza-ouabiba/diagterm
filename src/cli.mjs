@@ -23,7 +23,9 @@ cli.createProgram = function () {
         .option("-v, --verbose", "show additional command and diagnostic details")
         .configureHelp({ showGlobalOptions: true })
         .hook("preAction", (_program, command) => {
-            for (const key of Object.keys(options)) delete options[key];
+            for (const key of Object.keys(options)) {
+                delete options[key];
+            }
             Object.assign(options, command.optsWithGlobals());
             logger.verbose(`Running diagterm ${command.name()}`);
         });

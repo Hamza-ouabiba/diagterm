@@ -95,7 +95,9 @@ server.start = async function (port, source = monitor.create()) {
     const web = { url: "http://" + address };
     web.close = async function () {
         clearInterval(timer);
-        for (const client of clients) client.end();
+        for (const client of clients) {
+            client.end();
+        }
         const closed = once(listener, "close");
         listener.close();
         listener.closeAllConnections();

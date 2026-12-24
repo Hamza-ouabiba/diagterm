@@ -45,7 +45,9 @@ daemon.request = async function (command = "status") {
         await once(client, "connect");
         client.write(command + "\n");
         let data = "";
-        for await (const chunk of client) data += chunk;
+        for await (const chunk of client) {
+            data += chunk;
+        }
         return JSON.parse(data);
     } catch (error) {
         if (["ENOENT", "ECONNREFUSED"].includes(error.code)) {

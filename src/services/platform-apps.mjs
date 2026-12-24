@@ -111,7 +111,9 @@ local.rpm = async function (run, rpm, dnf) {
         const paths = await local.desktopFiles();
         if (paths.length) {
             const owners = await run(rpm, ["-qf", "--qf", "%{NAME}\\n", ...paths]).catch(error => error.stdout ?? "");
-            for (const name of owners.split("\n")) desktop.add(name);
+            for (const name of owners.split("\n")) {
+                desktop.add(name);
+            }
         }
     }
     return output.trim().split("\n").map(line => {

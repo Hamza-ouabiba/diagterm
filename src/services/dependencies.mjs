@@ -107,9 +107,9 @@ dependencies.describe = function (source, item) {
         || (["RPM", "Pacman"].includes(source) && item.eligible)) {
         status = "application";
     }
-    return { 
-        status, 
-        usedBy 
+    return {
+        status,
+        usedBy
     };
 };
 

@@ -18,7 +18,9 @@ test("Snap checks bases, connections and default providers before flagging unuse
     const { entries } = await apps.collect({ Snap: async () => items });
     assert.deepEqual(entries.map(item => item.status),
         ["protected", "in-use", "in-use", "unused", "application", "unknown"]);
-    for (const item of entries.slice(0, 3)) assert.deepEqual(item.usedBy, ["editor"]);
+    for (const item of entries.slice(0, 3)) {
+        assert.deepEqual(item.usedBy, ["editor"]);
+    }
 });
 
 test("Debian tracks alternatives and virtual providers and avoids flagging standalone servers", async () => {
@@ -35,5 +37,7 @@ test("Debian tracks alternatives and virtual providers and avoids flagging stand
     assert.equal(entries[2].status, "unknown");
     assert.equal(entries[3].status, "unused");
     assert.equal(entries[5].status, "protected");
-    for (const index of [0, 1, 3, 5]) assert.equal(entries[index].uninstall, null);
+    for (const index of [0, 1, 3, 5]) {
+        assert.equal(entries[index].uninstall, null);
+    }
 });

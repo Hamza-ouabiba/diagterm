@@ -53,7 +53,9 @@ local.snap = async function () {
         return { name, ...total, eligible: files.some(file => file.endsWith(".desktop")) };
     }));
     await dependencies.snap(items).catch(() => {
-        for (const item of items) item.eligible = false;
+        for (const item of items) {
+            item.eligible = false;
+        }
     });
     return items;
 };
