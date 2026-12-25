@@ -83,7 +83,7 @@ local.addBrew = async function (paths, run, brew) {
     const prefix = (await run(brew, ["--prefix"])).trim();
     const installed = JSON.parse(await run(brew, ["info", "--json=v2", "--installed"]));
     for (const { name } of installed.formulae) {
-        paths.set(path.join(prefix, "Cellar", name), { name, type: "formula", token: name });
+        paths.set(path.posix.join(prefix, "Cellar", name), { name, type: "formula", token: name });
     }
     for (const { token, artifacts } of installed.casks) {
         for (const artifact of artifacts) {
@@ -91,7 +91,7 @@ local.addBrew = async function (paths, run, brew) {
             if (typeof target !== "string") {
                 continue;
             }
-            const item = paths.get("/Applications/" + path.basename(target));
+            const item = paths.get("/Applications/" + path.posix.basename(target));
             if (item) {
                 Object.assign(item, { type: "cask", token });
             }
