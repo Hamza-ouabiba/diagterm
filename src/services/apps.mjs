@@ -7,7 +7,14 @@ import { readdir, stat } from "node:fs/promises";
 const apps = {};
 const local = {};
 const run = promisify(execFile);
-const settings = { timeout: 10000, maxBuffer: 8388608, env: { ...process.env, LC_ALL: "C" } };
+const settings = { 
+    timeout: 10000, 
+    maxBuffer: 8388608, 
+    env: { 
+        ...process.env, 
+        LC_ALL: "C" 
+    } 
+};
 
 local.debian = async function (apt) {
     const format = '${binary:Package}\\t${Installed-Size}\\t${db:Status-Status}\\t${Essential}\\t${Protected}\\t${Priority}\\t${Depends},${Pre-Depends}\\t${Provides}\\t${Section}\\n';
@@ -114,16 +121,21 @@ apps.collect = async function (sources) {
                 const blocked = ["protected", "in-use", "unused"].includes(status);
                 if (Number.isFinite(size) && size > 0) {
                     entries.push({
-                    name, size, source, status, usedBy, sharedBytes: item.sharedBytes,
-                    uninstall: blocked ? null : local.uninstall(source, item)
-                });
+                        name, size, source, status, usedBy, sharedBytes: item.sharedBytes,
+                        uninstall: blocked ? null : local.uninstall(source, item)
+                    });
                 }
             }
         } catch {
             unavailable.push(source);
         }
     }));
-    return { platform: process.platform, sources: Object.keys(sources), entries: entries.sort((a, b) => b.size - a.size), unavailable };
+    return { 
+        platform: process.platform, 
+        sources: Object.keys(sources), 
+        entries: entries.sort((a, b) => b.size - a.size), 
+        unavailable 
+    };
 };
 
 export default apps;

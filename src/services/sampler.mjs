@@ -4,7 +4,6 @@ import systemInfo from "./system-info.mjs";
 const sampler = {};
 
 sampler.sampleCpu = async function (seconds, threshold, wait = delay) {
-    // Establish a baseline so the first interval excludes earlier CPU activity.
     await systemInfo.getCpuUsage();
     const start = performance.now();
     const values = [];
