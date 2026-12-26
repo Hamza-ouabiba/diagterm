@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>DiagTerm · System monitor</title>
+        <link rel="stylesheet" href="/style.css" />
+        <script type="module" src="/app.js"></script>
+    </head>
+    <body>
+        <aside>
+            <div class="brand">
+                <svg viewBox="0 0 36 36" aria-hidden="true">
+                    <rect width="36" height="36" rx="10" fill="#64e9bb" />
+                    <path
+                        d="M5 19h7l4-11 5 20 4-11h6"
+                        fill="none"
+                        stroke="#102720"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    /></svg
+                >DiagTerm
+            </div>
+            <nav aria-label="Dashboard">
+                <a href="#overview">Overview</a><a href="#activity">Activity</a>
+                <a href="#processes">Processes</a><a href="#diagnostics">Diagnostics</a>
+                <a href="#hardware">Hardware</a><a href="#storage">Storage</a>
+            </nav>
+            <footer>
+                <b id="host">Local machine</b><span id="os"></span><span id="uptime"></span>
+            </footer>
+        </aside>
+        <main id="overview">
+            <header>
+                <div>
+                    <small>SYSTEM MONITOR</small>
+                    <h1>Overview</h1>
+                </div>
+                <div class="tools">
+                    <span id="connection" role="status">Connecting</span
+                    ><button id="pause">Pause</button
+                    ><a href="/api" target="_blank" rel="noopener">JSON ↗</a>
+                </div>
+            </header>
+            <div id="warning" role="alert"></div>
+            <div id="metrics"></div>
+            <section id="activity">
+                <div class="row">
+                    <h2>Resource activity</h2>
+                    <select id="range" aria-label="History window">
+                        <option value="60">Last minute</option>
+                        <option value="300">Last 5 minutes</option>
+                    </select>
+                </div>
+                <div class="legend"><i></i>CPU<i></i>Memory<span id="time"></span></div>
+                <canvas id="chart" aria-label="CPU and memory usage over time"></canvas>
+            </section>
+            <div class="columns">
+                <section id="processes">
+                    <div class="row">
+                        <h2>Top processes</h2>
+                        <select id="sort" aria-label="Sort processes">
+                            <option value="cpu">By CPU</option>
+                            <option value="memory">By memory</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>PID</th>
+                                <th>CPU</th>
+                                <th>RAM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks"></tbody>
+                    </table>
+                </section>
+                <div class="stack">
+                    <section id="diagnostics">
+                        <h2>System health</h2>
+                        <div id="health"></div>
+                    </section>
+                    <section>
+                        <h2>Network</h2>
+                        <div id="network"></div>
+                    </section>
+                </div>
+            </div>
+            <section id="hardware">
+                <h2>Hardware</h2>
+                <div id="specs"></div>
+                <div id="cores"></div>
+            </section>
+            <section id="storage">
+                <div class="row">
+                    <h2>Storage</h2>
+                    <button id="showApps" aria-haspopup="dialog">View largest apps</button>
+                </div>
+                <div id="disks"></div>
+            </section>
+        </main>
+        <dialog id="apps" aria-labelledby="appsTitle">
+            <div class="row">
+                <h2 id="appsTitle">Apps by disk usage</h2>
+                <form method="dialog">
+                    <button aria-label="Close dialog">Close</button>
+                </form>
+            </div>
+            <p id="appInfo">Installed apps and packages, largest first.</p>
+            <div class="row">
+                <input
+                    type="search"
+                    id="appSearch"
+                    placeholder="Search apps and packages"
+                    aria-label="Search apps and packages"
+                />
+                <select id="appStatus" aria-label="Dependency status">
+                    <option value="">All statuses</option>
+                    <option value="unused">Possibly unused</option>
+                    <option value="in-use">In use</option>
+                    <option value="protected">Protected</option>
+                    <option value="application">Application</option>
+                    <option value="unknown">Unknown</option>
+                </select>
+                <select id="appSize" aria-label="Minimum size">
+                    <option value="100">100 MB and up</option>
+                    <option value="1024">1 GB and up</option>
+                    <option value="0">All sizes</option>
+                </select>
+            </div>
+            <div class="row">
+                <p id="appCount" role="status"></p>
+                <button id="refreshApps">Refresh list</button>
+            </div>
+            <div id="appList" class="appList">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Source</th>
+                            <th>Dependencies</th>
+                            <th>Package size</th>
+                            <th>Uninstall</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appRows"></tbody>
+                </table>
+            </div>
+            <p>
+                Expand “Used by” to see package references. “Possibly unused” means no
+                dependents were detected. Check your own usage before removing anything.
+            </p>
+        </dialog>
+        <dialog id="commandDialog" aria-labelledby="commandTitle">
+            <h2 id="commandTitle">Uninstall command</h2>
+            <p id="commandNote"></p>
+            <input id="commandText" readonly aria-label="Terminal command" />
+            <p id="copyStatus" role="status"></p>
+            <div class="row">
+                <form method="dialog"><button>Back to apps</button></form>
+                <button id="copyCommand">Copy uninstall command</button>
+            </div>
+        </dialog>
+    </body>
+</html>

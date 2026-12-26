@@ -4,7 +4,6 @@ import systemInfo from "./system-info.mjs";
 const sampler = {};
 
 sampler.sampleCpu = async function (seconds, threshold, wait = delay) {
-    // Establish a baseline so the first interval excludes earlier CPU activity.
     await systemInfo.getCpuUsage();
     const start = performance.now();
     const values = [];
@@ -14,7 +13,9 @@ sampler.sampleCpu = async function (seconds, threshold, wait = delay) {
     }
     const highCount = values.filter(value => value >= threshold).length;
     return {
-        values, highCount, threshold,
+        values,
+        highCount,
+        threshold,
         sustained: highCount >= seconds * 0.8,
         minimum: Math.min(...values),
         maximum: Math.max(...values),
