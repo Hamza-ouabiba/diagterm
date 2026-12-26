@@ -19,6 +19,10 @@ local.parseDuration = function (value) {
     return Number(value);
 };
 
+local.reportSample = function (count, total, usage) {
+    logger.verbose(`CPU sample ${count}/${total}: ${usage.toFixed(1)}%`);
+};
+
 diagnoseCommand.run = async function () {
     const { only, deep, duration, verbose, json } = options;
     if (duration && !deep) {
@@ -27,11 +31,18 @@ diagnoseCommand.run = async function () {
     if (deep && only && only !== "cpu") {
         throw new Error("--deep samples CPU and requires --only cpu or no filter");
     }
-    if (deep && !json) {
-        logger.log(`Sampling CPU for ${duration ?? 10} seconds…`);
+    const seconds = duration ?? 10;
+    if (deep && (verbose || !json)) {
+        const message = `Sampling CPU for ${seconds} seconds…`;
+        if (verbose) {
+            logger.verbose(message);
+        } else {
+            logger.log(message);
+        }
     }
     const sampling = deep
-        ? await sampler.sampleCpu(duration ?? 10, diagnostics.thresholds.cpu)
+        ? await sampler.sampleCpu(seconds, diagnostics.thresholds.cpu, undefined,
+            verbose ? local.reportSample : undefined)
         : undefined;
     const snapshot = await systemInfo.collectDiagnosticSnapshot({
         only,
