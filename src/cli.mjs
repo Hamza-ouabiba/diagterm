@@ -7,9 +7,18 @@ import diagnoseCommand from "./commands/diagnose.mjs";
 import infoCommands from "./commands/info.mjs";
 
 const cli = {};
+const local = {};
 
 // this will let us read version regardless of the current dir so the use of absolute path is required
 const { version } = fs.readJsonSync(new URL("../package.json", import.meta.url));
+
+local.prepareCommand = function (_program, command) {
+    for (const key of Object.keys(options)) {
+        delete options[key];
+    }
+    Object.assign(options, command.optsWithGlobals());
+    logger.verbose(`Running diagterm ${command.name()}`);
+};
 
 cli.createProgram = function () {
     const program = new Command();
@@ -22,13 +31,7 @@ cli.createProgram = function () {
         .option("--json", "output results as JSON")
         .option("-v, --verbose", "show additional command and diagnostic details")
         .configureHelp({ showGlobalOptions: true })
-        .hook("preAction", (_program, command) => {
-            for (const key of Object.keys(options)) {
-                delete options[key];
-            }
-            Object.assign(options, command.optsWithGlobals());
-            logger.verbose(`Running diagterm ${command.name()}`);
-        });
+        .hook("preAction", local.prepareCommand);
 
     infoCommands.register(program);
     diagnoseCommand.register(program);

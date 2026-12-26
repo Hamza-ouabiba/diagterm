@@ -4,6 +4,12 @@
     "description": "A terminal utility for inspecting hardware and diagnosing system resource usage",
     "type": "module",
     "main": "src/cli.mjs",
+    "files": [
+        "diag.mjs",
+        "src/",
+        "README.md",
+        "CHANGELOG.md"
+    ],
     "author": "hamza-ouabiba",
     "license": "ISC",
     "bin": {
