@@ -53,16 +53,22 @@ test("does not allow the score to become negative", () => {
 });
 
 test("a high last sample alone does not trigger a sustained warning", () => {
-    const result = diagnostics.evaluate({ cpu: { percentUsed: 100 } }, { sustained: false });
+    const result = diagnostics.evaluate(
+        { cpu: { percentUsed: 100 } },
+        { sustained: false }
+    );
     assert.equal(result.score, 10);
 });
 
 test("links CPU load to high temperature and shows current consumers", () => {
-    const result = diagnostics.evaluate({
-        cpu: { percentUsed: 10, temperature: 87 },
-        memory: { percentUsed: 82, swapUsed: 1024 }
-    }, { sustained: true, average: 78, highCount: 4, values: [95, 95, 95, 95, 10] },
-    { cpu: [{ name: "example", pid: 42, cpuPercent: 35 }] });
+    const result = diagnostics.evaluate(
+        {
+            cpu: { percentUsed: 10, temperature: 87 },
+            memory: { percentUsed: 82, swapUsed: 1024 }
+        },
+        { sustained: true, average: 78, highCount: 4, values: [95, 95, 95, 95, 10] },
+        { cpu: [{ name: "example", pid: 42, cpuPercent: 35 }] }
+    );
     assert.equal(result.score, 4.5);
     assert.match(result.issues.join(" "), /swap/);
     assert.match(result.suggestions.join(" "), /example \(PID 42\)/);

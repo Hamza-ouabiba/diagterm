@@ -10,7 +10,7 @@ format.formatBytes = function (bytes, decimals = 2) {
     const units = ["Bytes", "KB", "MB", "GB", "TB", "PB"];
     const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
     const precision = Math.max(0, decimals);
-    return `${Number((bytes / (1024 ** index)).toFixed(precision))} ${units[index]}`;
+    return `${Number((bytes / 1024 ** index).toFixed(precision))} ${units[index]}`;
 };
 
 format.pluralize = function (word, count) {

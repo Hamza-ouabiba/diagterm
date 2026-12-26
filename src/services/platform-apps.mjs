@@ -9,7 +9,9 @@ const execute = promisify(execFile);
 
 local.run = async function (file, args) {
     const { stdout } = await execute(file, args, {
-        windowsHide: true, timeout: 30000, maxBuffer: 16777216,
+        windowsHide: true,
+        timeout: 30000,
+        maxBuffer: 16777216,
         env: { ...process.env, LC_ALL: "C", HOMEBREW_NO_AUTO_UPDATE: "1" }
     });
     return stdout;
@@ -22,7 +24,12 @@ local.find = async function (name) {
     }
     for (const dir of dirs.filter(dir => path.isAbsolute(dir))) {
         const file = path.join(dir, name);
-        if (await access(file, constants.X_OK).then(() => true, () => false)) {
+        if (
+            await access(file, constants.X_OK).then(
+                () => true,
+                () => false
+            )
+        ) {
             return file;
         }
     }
@@ -38,7 +45,12 @@ local.windows = async function (run, winget) {
             Where-Object { $_.DisplayName -and $_.EstimatedSize -gt 0 -and $_.SystemComponent -ne 1 -and !$_.ParentKeyName } |
             Select-Object DisplayName, EstimatedSize, NoRemove
         ConvertTo-Json -InputObject @($items) -Compress`;
-    const output = await run("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script]);
+    const output = await run("powershell.exe", [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        script
+    ]);
     const rows = JSON.parse(output.replace(/^\uFEFF/, ""));
     const names = new Set();
     const duplicates = new Set();
@@ -49,8 +61,11 @@ local.windows = async function (run, winget) {
         names.add(row.DisplayName);
     }
     return rows.map(row => ({
-        name: row.DisplayName, size: Number(row.EstimatedSize) * 1024,
-        eligible: Boolean(winget && !Number(row.NoRemove) && !duplicates.has(row.DisplayName))
+        name: row.DisplayName,
+        size: Number(row.EstimatedSize) * 1024,
+        eligible: Boolean(
+            winget && !Number(row.NoRemove) && !duplicates.has(row.DisplayName)
+        )
     }));
 };
 
@@ -83,7 +98,11 @@ local.addBrew = async function (paths, run, brew) {
     const prefix = (await run(brew, ["--prefix"])).trim();
     const installed = JSON.parse(await run(brew, ["info", "--json=v2", "--installed"]));
     for (const { name } of installed.formulae) {
-        paths.set(path.posix.join(prefix, "Cellar", name), { name, type: "formula", token: name });
+        paths.set(path.posix.join(prefix, "Cellar", name), {
+            name,
+            type: "formula",
+            token: name
+        });
     }
     for (const { token, artifacts } of installed.casks) {
         for (const artifact of artifacts) {
@@ -101,7 +120,9 @@ local.addBrew = async function (paths, run, brew) {
 
 local.desktopFiles = async function () {
     const files = await readdir("/usr/share/applications").catch(() => []);
-    return files.filter(file => file.endsWith(".desktop")).map(file => "/usr/share/applications/" + file);
+    return files
+        .filter(file => file.endsWith(".desktop"))
+        .map(file => "/usr/share/applications/" + file);
 };
 
 local.rpm = async function (run, rpm, dnf) {
@@ -110,34 +131,50 @@ local.rpm = async function (run, rpm, dnf) {
     if (dnf) {
         const paths = await local.desktopFiles();
         if (paths.length) {
-            const owners = await run(rpm, ["-qf", "--qf", "%{NAME}\\n", ...paths]).catch(error => error.stdout ?? "");
+            const owners = await run(rpm, ["-qf", "--qf", "%{NAME}\\n", ...paths]).catch(
+                error => error.stdout ?? ""
+            );
             for (const name of owners.split("\n")) {
                 desktop.add(name);
             }
         }
     }
-    return output.trim().split("\n").map(line => {
-        const [name, size] = line.split("\t");
-        return { name, size: Number(size), eligible: desktop.has(name) };
-    });
+    return output
+        .trim()
+        .split("\n")
+        .map(line => {
+            const [name, size] = line.split("\t");
+            return { name, size: Number(size), eligible: desktop.has(name) };
+        });
 };
 
 local.arch = async function (run, pacman) {
     const output = await run(pacman, ["-Qi"]);
-    const files = await run(pacman, ["-Qo", ...await local.desktopFiles()]).catch(error => error.stdout ?? "");
-    const desktop = new Set(files.split("\n").map(line => line.match(/ is owned by (\S+)/)?.[1]));
+    const files = await run(pacman, ["-Qo", ...(await local.desktopFiles())]).catch(
+        error => error.stdout ?? ""
+    );
+    const desktop = new Set(
+        files.split("\n").map(line => line.match(/ is owned by (\S+)/)?.[1])
+    );
     return output.split(/\n\n/).flatMap(block => {
         const name = block.match(/^Name\s*:\s*(\S+)/m)?.[1];
         const match = block.match(/^Installed Size\s*:\s*([\d.]+)\s*(B|KiB|MiB|GiB)/m);
         if (!name || !match) {
             return [];
         }
-        const size = Number(match[1]) * 1024 ** ["B", "KiB", "MiB", "GiB"].indexOf(match[2]);
+        const size =
+            Number(match[1]) * 1024 ** ["B", "KiB", "MiB", "GiB"].indexOf(match[2]);
         return [{ name, size, eligible: desktop.has(name) }];
     });
 };
 
-platformApps.sources = async function (linux, platform = process.platform, find = local.find, run = local.run, list = readdir) {
+platformApps.sources = async function (
+    linux,
+    platform = process.platform,
+    find = local.find,
+    run = local.run,
+    list = readdir
+) {
     if (platform === "win32") {
         const winget = await find("winget.exe");
         return { Windows: () => local.windows(run, winget) };
@@ -150,7 +187,8 @@ platformApps.sources = async function (linux, platform = process.platform, find 
         return {};
     }
     const [dpkg, apt, snap, flatpak, rpm, dnf, pacman] = await Promise.all(
-        ["dpkg-query", "apt", "snap", "flatpak", "rpm", "dnf", "pacman"].map(find));
+        ["dpkg-query", "apt", "snap", "flatpak", "rpm", "dnf", "pacman"].map(find)
+    );
     const sources = {};
     if (dpkg) {
         sources.Debian = () => linux.debian(Boolean(apt));

@@ -13,6 +13,14 @@ local.assets = new Map([
     ["/style.css", ["style.css", "text/css"]]
 ]);
 
+local.allowsRequest = function (req, allowed) {
+    const host = req.headers.host;
+    const origin = req.headers.origin;
+    const matchesOrigin = !origin || origin === "http://" + host;
+    const crossSite = req.headers["sec-fetch-site"] === "cross-site";
+    return allowed.has(host) && matchesOrigin && !crossSite;
+};
+
 server.start = async function (port, source = monitor.create()) {
     let inventory;
     let expires = 0;
@@ -21,16 +29,20 @@ server.start = async function (port, source = monitor.create()) {
     const history = [];
     const files = new Map();
     for (const [path, [file, type]] of local.assets) {
-        files.set(path, { type, body: readFileSync(new URL("../web/" + file, import.meta.url)) });
+        files.set(path, {
+            type,
+            body: readFileSync(new URL("../web/" + file, import.meta.url))
+        });
     }
     const listener = http.createServer((req, res) => {
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.setHeader("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; object-src 'none'");
+        res.setHeader(
+            "Content-Security-Policy",
+            "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
+        );
         res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
-        const host = req.headers.host;
-        if (!allowed.has(host) || (req.headers.origin && req.headers.origin !== "http://" + host)
-            || req.headers["sec-fetch-site"] === "cross-site") {
+        if (!local.allowsRequest(req, allowed)) {
             return res.writeHead(403).end();
         }
         if (req.method !== "GET") {
@@ -39,25 +51,38 @@ server.start = async function (port, source = monitor.create()) {
         const path = req.url.split("?")[0];
         const file = files.get(path);
         if (file) {
-            return res.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" }).end(file.body);
+            return res
+                .writeHead(200, { "Content-Type": file.type + "; charset=utf-8" })
+                .end(file.body);
         }
         if (path === "/api/apps") {
             const refresh = req.url === "/api/apps?refresh=1";
-            if (!inventory || Date.now() >= expires || (refresh && Date.now() - lastScan >= 3000)) {
+            if (
+                !inventory ||
+                Date.now() >= expires ||
+                (refresh && Date.now() - lastScan >= 3000)
+            ) {
                 lastScan = Date.now();
                 inventory = apps.collect();
                 expires = Date.now() + 60000;
             }
-            return inventory.then(result => {
-                res.writeHead(200, { "Content-Type": "application/json" });
-                res.end(JSON.stringify(result));
-            }).catch(() => res.writeHead(500).end());
+            return inventory
+                .then(result => {
+                    res.writeHead(200, { "Content-Type": "application/json" });
+                    res.end(JSON.stringify(result));
+                })
+                .catch(() => res.writeHead(500).end());
         }
         if (path === "/api/live") {
-            res.writeHead(200, { "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" });
+            res.writeHead(200, {
+                "Content-Type": "text/event-stream",
+                "X-Accel-Buffering": "no"
+            });
             clients.add(res);
             res.on("close", () => clients.delete(res));
-            res.write("data: " + JSON.stringify({ ...source.snapshot(), history }) + "\n\n");
+            res.write(
+                "data: " + JSON.stringify({ ...source.snapshot(), history }) + "\n\n"
+            );
             return;
         }
         const data = source.snapshot();
@@ -66,7 +91,7 @@ server.start = async function (port, source = monitor.create()) {
             return res.writeHead(404).end();
         }
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify(path === "/api" ? data : data[key] ?? null));
+        res.end(JSON.stringify(path === "/api" ? data : (data[key] ?? null)));
     });
     const allowed = new Set();
     listener.listen(port, "127.0.0.1");
@@ -78,7 +103,11 @@ server.start = async function (port, source = monitor.create()) {
     const timer = setInterval(() => {
         source.refresh();
         const data = source.snapshot();
-        history.push({ timestamp: data.timestamp, cpu: data.cpu.percentUsed, memory: data.memory?.percentUsed });
+        history.push({
+            timestamp: data.timestamp,
+            cpu: data.cpu.percentUsed,
+            memory: data.memory?.percentUsed
+        });
         if (history.length > 300) {
             history.shift();
         }

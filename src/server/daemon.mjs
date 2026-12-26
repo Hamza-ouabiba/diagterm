@@ -9,16 +9,19 @@ import server from "./server.mjs";
 const daemon = {};
 const local = {};
 const directory = path.join(os.homedir(), ".diagterm");
-const socket = process.platform === "win32"
-    ? "\\\\.\\pipe\\diagterm-" + os.userInfo().username
-    : path.join(directory, "control.sock");
+const socket =
+    process.platform === "win32"
+        ? "\\\\.\\pipe\\diagterm-" + os.userInfo().username
+        : path.join(directory, "control.sock");
 
 local.listen = async function (control) {
     await fs.mkdir(directory, { recursive: true, mode: 0o700 });
     if (process.platform !== "win32") {
         const stats = await fs.lstat(directory);
-        if (!stats.isDirectory() || stats.uid !== process.getuid() || (stats.mode & 0o077)) {
-            throw new Error("Dashboard control requires a private ~/.diagterm directory (mode 700)");
+        if (!stats.isDirectory() || stats.uid !== process.getuid() || stats.mode & 0o077) {
+            throw new Error(
+                "Dashboard control requires a private ~/.diagterm directory (mode 700)"
+            );
         }
     }
     try {
@@ -113,7 +116,9 @@ daemon.start = async function (port) {
 daemon.background = function (port) {
     return new Promise((resolve, reject) => {
         const child = fork(new URL("./worker.mjs", import.meta.url), [String(port)], {
-            detached: true, stdio: "ignore", execArgv: []
+            detached: true,
+            stdio: "ignore",
+            execArgv: []
         });
         child.once("error", reject);
         child.once("exit", () => reject(new Error("Dashboard exited during startup")));

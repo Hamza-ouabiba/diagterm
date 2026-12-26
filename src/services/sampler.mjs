@@ -13,7 +13,9 @@ sampler.sampleCpu = async function (seconds, threshold, wait = delay) {
     }
     const highCount = values.filter(value => value >= threshold).length;
     return {
-        values, highCount, threshold,
+        values,
+        highCount,
+        threshold,
         sustained: highCount >= seconds * 0.8,
         minimum: Math.min(...values),
         maximum: Math.max(...values),

@@ -18,7 +18,9 @@ local.snapRequest = function (path) {
         const request = http.get({ socketPath: "/run/snapd.socket", path }, response => {
             let body = "";
             response.setEncoding("utf8");
-            response.on("data", chunk => { body += chunk; });
+            response.on("data", chunk => {
+                body += chunk;
+            });
             response.on("error", reject);
             response.on("end", () => {
                 try {
@@ -32,17 +34,23 @@ local.snapRequest = function (path) {
             });
         });
         request.on("error", reject);
-        request.setTimeout(4000, () => request.destroy(new Error("Snap metadata timed out")));
+        request.setTimeout(4000, () =>
+            request.destroy(new Error("Snap metadata timed out"))
+        );
     });
 };
 
 local.names = function (field) {
-    return field.split(/[,|]/).map(entry => entry.trim().split(/[\s:]/)[0]).filter(Boolean);
+    return field
+        .split(/[,|]/)
+        .map(entry => entry.trim().split(/[\s:]/)[0])
+        .filter(Boolean);
 };
 
 dependencies.snap = async function (items, request = local.snapRequest) {
     const [snaps, connections] = await Promise.all([
-        request("/v2/snaps"), request("/v2/connections?select=all")
+        request("/v2/snaps"),
+        request("/v2/connections?select=all")
     ]);
     const users = new Map();
     const installed = new Map(snaps.map(snap => [snap.name, snap]));
@@ -58,8 +66,11 @@ dependencies.snap = async function (items, request = local.snapRequest) {
             local.link(users, provider.split(":")[0], plug.snap);
         }
     }
-    const providers = new Set(connections.slots.filter(slot => slot.interface === "content")
-        .map(slot => slot.snap));
+    const providers = new Set(
+        connections.slots
+            .filter(slot => slot.interface === "content")
+            .map(slot => slot.snap)
+    );
     for (const item of items) {
         const snap = installed.get(item.name);
         if (!snap) {
@@ -89,7 +100,11 @@ dependencies.debian = function (items, removable) {
             }
         }
         item.usedBy = [...usedBy].sort();
-        item.unused = item.section?.split("/").at(-1) === "libs" && removable.has(item.name) && !item.application && !item.usedBy.length;
+        item.unused =
+            item.section?.split("/").at(-1) === "libs" &&
+            removable.has(item.name) &&
+            !item.application &&
+            !item.usedBy.length;
     }
 };
 
@@ -102,9 +117,13 @@ dependencies.describe = function (source, item) {
         status = "in-use";
     } else if (item.unused) {
         status = "unused";
-    } else if (item.application || source === "Flatpak" || source === "Windows"
-        || (source === "macOS" && item.type !== "formula")
-        || (["RPM", "Pacman"].includes(source) && item.eligible)) {
+    } else if (
+        item.application ||
+        source === "Flatpak" ||
+        source === "Windows" ||
+        (source === "macOS" && item.type !== "formula") ||
+        (["RPM", "Pacman"].includes(source) && item.eligible)
+    ) {
         status = "application";
     }
     return {
