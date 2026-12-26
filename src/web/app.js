@@ -57,15 +57,15 @@ local.chart = function () {
     canvas.height = h * scale;
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
-    ctx.font = "11px system-ui";
-    ctx.fillStyle = "#658086";
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#405341";
     const duration = Number(ui.range.value);
     for (let n = 0; n <= 4; n++) {
         const y = 10 + (n * (h - 36)) / 4;
         ctx.fillText(100 - n * 25 + "%", 0, y + 4);
-        ctx.fillStyle = "#e9efee";
+        ctx.fillStyle = "#ccd5c2";
         ctx.fillRect(40, y, w - 40, 1);
-        ctx.fillStyle = "#658086";
+        ctx.fillStyle = "#405341";
         ctx.fillText(
             n === 4 ? "Now" : "−" + ((4 - n) * duration) / 4 + "s",
             40 + ((w - 68) * n) / 4,
@@ -73,8 +73,8 @@ local.chart = function () {
         );
     }
     for (const [key, color] of [
-        ["memory", "#7562db"],
-        ["cpu", "#079775"]
+        ["memory", "#864b19"],
+        ["cpu", "#1e583c"]
     ]) {
         let previous;
         for (const point of readings) {
@@ -395,23 +395,7 @@ local.loadApps = async function (refresh) {
     }
 };
 
-const icons = [
-    "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-    "M2 12h5l3-9 4 18 3-9h5",
-    "M4 6h16M4 12h16M4 18h16",
-    "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
-    "M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
-    "M3 4h18v7H3zM3 14h18v7H3zM6 7h2M6 17h2"
-];
 const links = document.querySelectorAll("nav a");
-links.forEach((link, index) => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("d", icons[index]);
-    svg.append(path);
-    link.prepend(svg);
-});
 local.highlight();
 window.onhashchange = local.highlight;
 ui.sort.onchange = local.tasks;

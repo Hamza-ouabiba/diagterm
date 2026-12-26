@@ -95,6 +95,8 @@ systems do not publish CPU temperatures through Windows at all.
 
 ## Web dashboard
 
+![DiagTerm web dashboard on Windows showing CPU and memory history, top processes, system health, and network traffic](docs/images/web-dashboard.png)
+
 Run `diag serve` and open [the dashboard](http://127.0.0.1:3000) in a browser
 on the same computer. Press Ctrl+C to stop the foreground server.
 
