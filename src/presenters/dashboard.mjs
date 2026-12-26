@@ -51,24 +51,30 @@ dashboard.show = async function () {
         try {
             const data = await systemInfo.getLiveSnapshot();
             const memoryPercent = (data.memoryUsed / data.memoryTotal) * 100;
-            cpuBox.setContent([
-                `Usage: ${data.cpuPercent.toFixed(1)}%`,
-                `[${local.renderBar(data.cpuPercent)}]`,
-                "",
-                `Cores:`,
-                `${data.cores.map(value => value.toFixed(1)).join(" | ")}`
-            ].join("\n"));
-            memoryBox.setContent([
-                `Usage: ${memoryPercent.toFixed(1)}%`,
-                `[${local.renderBar(memoryPercent)}]`,
-                "",
-                `Used: ${format.formatBytes(data.memoryUsed)}`,
-                `Total: ${format.formatBytes(data.memoryTotal)}`
-            ].join("\n"));
-            networkBox.setContent([
-                `Download: ${format.formatBytes(data.network.rx_sec ?? 0)}/s`,
-                `Upload: ${format.formatBytes(data.network.tx_sec ?? 0)}/s`
-            ].join("\n"));
+            cpuBox.setContent(
+                [
+                    `Usage: ${data.cpuPercent.toFixed(1)}%`,
+                    `[${local.renderBar(data.cpuPercent)}]`,
+                    "",
+                    `Cores:`,
+                    `${data.cores.map(value => value.toFixed(1)).join(" | ")}`
+                ].join("\n")
+            );
+            memoryBox.setContent(
+                [
+                    `Usage: ${memoryPercent.toFixed(1)}%`,
+                    `[${local.renderBar(memoryPercent)}]`,
+                    "",
+                    `Used: ${format.formatBytes(data.memoryUsed)}`,
+                    `Total: ${format.formatBytes(data.memoryTotal)}`
+                ].join("\n")
+            );
+            networkBox.setContent(
+                [
+                    `Download: ${format.formatBytes(data.network.rx_sec ?? 0)}/s`,
+                    `Upload: ${format.formatBytes(data.network.tx_sec ?? 0)}/s`
+                ].join("\n")
+            );
             screen.render();
         } catch (error) {
             networkBox.setContent(`Update failed: ${error.message}`);

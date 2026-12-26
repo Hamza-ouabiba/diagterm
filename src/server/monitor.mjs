@@ -15,7 +15,9 @@ local.collectCpu = async function () {
 };
 
 local.collectMemory = async function () {
-    const snapshot = await systemInfo.collectDiagnosticSnapshot({ only: "memory" });
+    const snapshot = await systemInfo.collectDiagnosticSnapshot({
+        only: "memory"
+    });
     return snapshot.memory;
 };
 
