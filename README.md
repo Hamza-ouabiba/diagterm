@@ -3,6 +3,20 @@
 DiagTerm is a lightweight command-line utility for inspecting system hardware and
 diagnosing resource-usage problems from the terminal.
 
+## Why use DiagTerm?
+
+- **Capture a slowdown while it happens.** Sample CPU usage once per second while you reproduce the problem. The report shows the peak, the average, and whether usage stayed high.
+- **Give a teammate a repeatable check.** The same command works on Windows, macOS, and Linux. Save the JSON output to attach to a bug report or compare two runs.
+- **Watch several resources during a test.** Run `diag serve` and keep the local dashboard open beside your application to see CPU, memory, network activity, and process rankings as you work.
+- **Decide what to investigate when disk space runs low.** Open **Storage → View largest apps** to see which installations take up the most space. For Debian and Snap packages, expand **Used by** to see known dependents before removing anything.
+- **Feed live readings into your own tools.** With the dashboard running, a local script can request `/api/memory` for the latest memory reading or subscribe to `/api/live` to record changes during a workload.
+
+For example, start this command just before reproducing a slowdown. After 30 seconds, open `cpu-report.json` or share it with the person investigating:
+
+```bash
+diag --json diagnose --deep --duration 30 --only cpu > cpu-report.json
+```
+
 ## Features
 
 - CPU, GPU, memory, disk, network, and operating-system information
@@ -133,7 +147,11 @@ Deep mode samples CPU once per second for 10 seconds by default. Set
 `--duration` to 2–300 seconds. A CPU warning requires at least 80% of readings
 to reach 85% usage. The CPU bar shows the final reading. Other resources
 are checked once at the end, so only the CPU filter supports deep mode.
-Use `--verbose` for thresholds and individual readings.
+Use `--verbose` to see each CPU sample as it is collected. With `--json --verbose`, progress goes to stderr, so you can watch the run while saving the JSON report:
+
+```bash
+diag --json diagnose --deep --duration 30 --only cpu -v > cpu-report.json
+```
 
 Memory usage excludes available RAM. Swap usage gives context and does
 not by itself trigger a warning. When CPU or memory usage triggers a warning,

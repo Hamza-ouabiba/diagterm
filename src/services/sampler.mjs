@@ -3,13 +3,15 @@ import systemInfo from "./system-info.mjs";
 
 const sampler = {};
 
-sampler.sampleCpu = async function (seconds, threshold, wait = delay) {
+sampler.sampleCpu = async function (seconds, threshold, wait = delay, onSample) {
     await systemInfo.getCpuUsage();
     const start = performance.now();
     const values = [];
     for (let i = 1; i <= seconds; i++) {
         await wait(Math.max(0, start + i * 1000 - performance.now()));
-        values.push(await systemInfo.getCpuUsage());
+        const usage = await systemInfo.getCpuUsage();
+        values.push(usage);
+        onSample?.(i, seconds, usage);
     }
     const highCount = values.filter(value => value >= threshold).length;
     return {

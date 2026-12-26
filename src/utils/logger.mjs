@@ -7,9 +7,14 @@ logger.log = function (...values) {
 };
 
 logger.verbose = function (...values) {
-    if (options.verbose && !options.json && !options.live) {
-        logger.log(...values);
+    if (!options.verbose || options.live) {
+        return;
     }
+    if (options.json) {
+        logger.error(...values); // stdout goes into file and keep any errors on terminal
+        return;
+    }
+    logger.log(...values);
 };
 
 logger.error = function (...values) {
