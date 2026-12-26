@@ -20,6 +20,22 @@ diagnosing resource-usage problems from the terminal.
 
 ## Installation
 
+To use the CLI from any directory, install it globally:
+
+```bash
+npm i -g diagterm
+diag info
+```
+
+To install it in a single project:
+
+```bash
+npm i diagterm
+npx diagterm info
+```
+
+### Install from source
+
 ```bash
 git clone https://github.com/hamza-ouabiba/diagterm.git
 cd diagterm
@@ -29,7 +45,7 @@ npm link
 
 ## Usage
 
-After linking, you can use `diag` as a shortcut for `diagterm`. For example, `diag info` runs `diagterm info`.
+After a global install or `npm link`, you can use either `diag` or `diagterm`. For example, `diag info` runs `diagterm info`.
 
 ```text
 diagterm info
