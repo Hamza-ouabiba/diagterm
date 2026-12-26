@@ -3,6 +3,10 @@ node_modules/
 
 # JetBrains IDE files
 .idea/
+.prettierrc.json
+
+# Bash files 
+diagterm-switch.bash
 
 # Optional OS files
 .DS_Store
